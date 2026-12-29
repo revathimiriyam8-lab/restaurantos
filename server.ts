@@ -254,3 +254,89 @@ app.post('/api/auth/register', (req, res) => {
     res.status(400).json({ error: 'Please enter your full name.' });
     return;
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  if (password.length < 6) {
+    res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    return;
+  }
+  const allowedRoles: UserRole[] = ['owner', 'manager', 'kitchen', 'service'];
+  const users = readJson<UserRecord[]>('users.json', []);
+  if (users.some((u) => u.email === email)) {
+    res.status(409).json({ error: 'An account with this email already exists.' });
+    return;
+  }
+  const role: UserRole = allowedRoles.includes(requestedRole) ? requestedRole : 'service';
+  const { hash, salt } = hashPassword(password);
+  const newUser: UserRecord = {
+    id: makeId('usr'),
+    name,
+    email,
+    phone,
+    role,
+    passwordHash: hash,
+    passwordSalt: salt,
+    createdAt: new Date().toISOString(),
+  };
+  users.push(newUser);
+  writeJson('users.json', users);
+
+  const pub = toPublicUser(newUser);
+  const token = createSession(pub);
+  res.status(201).json({ token, user: pub });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+
+  if (!email || !password) {
+    res.status(400).json({ error: 'Email and password are required.' });
+    return;
+  }
+  const users = readJson<UserRecord[]>('users.json', []);
+  const match = users.find((u) => u.email === email);
+  if (!match || !verifyPassword(password, match.passwordHash, match.passwordSalt)) {
+    res.status(401).json({ error: 'Invalid email or password. Try registering or using a demo role.' });
+    return;
+  }
+  const pub = toPublicUser(match);
+  const token = createSession(pub);
+  res.json({ token, user: pub });
+});
+
+// Local simulated role access (no hardcoded passwords stored anywhere)
+app.post('/api/auth/demo', (req, res) => {
+  if (process.env.DISABLE_DEMO_MODE === 'true') {
+    res.status(403).json({ error: 'Demo mode is disabled in this environment.' });
+    return;
+  }
+  const role = String(req.body?.role ?? 'owner') as UserRole;
+  const demoProfiles: Record<UserRole, UserPublic> = {
+    owner: { id: 'demo-owner', name: 'Clara Hendrick', email: 'clara@alderandfig.example', phone: '(503) 555-0301', role: 'owner', createdAt: new Date().toISOString(), isDemo: true },
+    manager: { id: 'demo-manager', name: 'Julian Osei', email: 'julian@alderandfig.example', phone: '(503) 555-0308', role: 'manager', createdAt: new Date().toISOString(), isDemo: true },
+    kitchen: { id: 'demo-kitchen', name: 'Marta Kowalczyk', email: 'marta@alderandfig.example', phone: '(503) 555-0314', role: 'kitchen', createdAt: new Date().toISOString(), isDemo: true },
+    service: { id: 'demo-service', name: 'Elena Morris', email: 'elena@alderandfig.example', phone: '(503) 555-0335', role: 'service', createdAt: new Date().toISOString(), isDemo: true },
+  };
+  const selected = demoProfiles[role] ?? demoProfiles.owner;
+  const token = createSession(selected);
+  res.json({ token, user: selected });
+});
+
+app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
+  if (req.sessionToken) sessions.delete(req.sessionToken);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
+  res.json({ user: req.sessionUser });
+});
+
+app.patch('/api/auth/profile', requireAuth, (req: AuthedRequest, res) => {
+  const user = req.sessionUser!;
+  const name = String(req.body?.name ?? user.name).trim();
+  const phone = String(req.body?.phone ?? user.phone).trim();
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Name must be at least 2 characters.' });
