@@ -133,3 +133,70 @@ The names and structure are fixed. The hex values follow the user's brand. Full 
 - **Buttons** are one component set with these two properties, every combination present (25 variants per size):
   - `Type` = Primary | Secondary | Tertiary | Error | Warning
   - `State` = Default | Hover | Pressed | Focus | Disabled
+
+  Bind fills to `Action/*` (for example `Action/Primary`, `Action/Primary-Hover`, `Action/Primary-Click`, `Action/Primary-Disabled`), borders to `Border/*` and labels to `Text/*`. Focus adds a visible ring (2px outside stroke at 3:1 or better), not just a color change.
+- **Data views** get **Loading** (a skeleton shaped like the real layout), **Empty** (a composed getting-started view) and **Error** states.
+
+## Motion (prototype only)
+
+- Use Smart Animate with the custom bezier `0.22, 1, 0.36, 1`:
+  - 500ms for layout changes
+  - 300ms for color or opacity
+- Never use Figma's default linear or ease presets.
+
+## Content
+
+- Real draft copy, never placeholder text.
+- Use believable names, brands and numbers for the product's industry. Avoid suspiciously round figures and stock names like "Acme".
+- **Banned filler:** "revolutionize", "supercharge", "cutting edge", "effortless", "transform your workflow", "take it to the next level", "harness the power", "world class".
+- Sentence case for headings and buttons.
+
+## Landing pages
+
+When the task is a landing page, also follow the user's `landing-page-design` skill for page structure and copy (intake questions, section order, CTA rules). That includes the mandatory large tagline section with a word-by-word reveal, shown as a prototype interaction. If that skill isn't available, ask the user for it before planning sections.
+
+## File hygiene
+
+- Name every layer meaningfully (`Pricing / Card / Pro`). Never leave `Frame 427`, `Group 3`, `Vector` or `Rectangle 1`.
+- Variable collections: `spacing`, `radius`, `Core Colors` and `Color System`, with `Light` and `Dark` modes on `Color System`.
+- Text styles use the names above, grouped in folders by type.
+- One page per area: `Foundations`, `Components`, `Screens`.
+- Put new top-level frames in clear canvas space, never on top of existing work. Don't delete or move the user's existing layers unless asked.
+
+## Checklist (run before reporting)
+
+- [ ] Every text layer uses a named text style (Heading, Title, Body, Button, Caption) on the Tailwind scale
+- [ ] Every padding and gap is bound to a spacing variable
+- [ ] Every radius is bound to a radius variable, and nested radii follow the formula
+- [ ] Every fill and stroke is bound to a `Color System` token (never a raw hex or a Core Color), and Light and Dark modes both work
+- [ ] Core Colors palettes have at least 10 shades each, and every Color System token is an alias
+- [ ] The `Foundations` frame shows every token and text style, with samples bound to their variables and labels in sync
+- [ ] Contrast passes 4.5:1 for body and 3:1 for large text and UI parts
+- [ ] No background gradients, no single-side borders, no italics
+- [ ] Hero heading and subheading capped at 680, the hero heading has no periods, and there are no eyebrow tags unless asked for or shown in an uploaded inspiration image
+- [ ] Interactive components have all state variants, and buttons have all 5 types × 5 states
+- [ ] Icons from Phosphor, Solar or Iconamoon at one stroke weight
+- [ ] No placeholder copy, no layer named `Frame` or `Group`
+
+## Token reference
+
+The names are fixed. Color hex values follow the user's brand; spacing, radius and type values are fixed.
+
+### Spacing
+
+Collection `spacing`, one mode, `FLOAT`, scope `GAP`.
+
+| Token | Value |
+|---|---|
+| spacing/0 | 0 |
+| spacing/25 | 2 |
+| spacing/50 | 4 |
+| spacing/75 | 8 |
+| spacing/100 | 12 |
+| spacing/200 | 16 |
+| spacing/300 | 24 |
+| spacing/400 | 32 |
+| spacing/500 | 40 |
+| spacing/600 | 48 |
+| spacing/700 | 64 |
+| spacing/800 | 80 |
