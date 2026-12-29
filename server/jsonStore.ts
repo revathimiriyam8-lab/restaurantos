@@ -91,3 +91,34 @@ export function createBackupSnapshot(): { entry: BackupEntry; payload: Record<st
     },
     payload,
   };
+}
+
+export function listBackups(): BackupEntry[] {
+  ensureDataDirectories();
+  const files = fs
+    .readdirSync(BACKUPS_DIR)
+    .filter((f) => f.endsWith('.json') && /^restaurantos-backup-[A-Za-z0-9-]+\.json$/.test(f))
+    .sort()
+    .reverse();
+
+  return files.slice(0, 20).map((filename) => {
+    const filePath = path.resolve(BACKUPS_DIR, filename);
+    const stats = fs.statSync(filePath);
+    return {
+      filename,
+      createdAt: stats.mtime.toISOString(),
+      sizeBytes: stats.size,
+    };
+  });
+}
+
+export function readBackupFile(filename: string): string | null {
+  if (!/^restaurantos-backup-[A-Za-z0-9-]+\.json$/.test(filename)) {
+    return null;
+  }
+  const filePath = path.resolve(BACKUPS_DIR, filename);
+  if (!filePath.startsWith(BACKUPS_DIR + path.sep) || !fs.existsSync(filePath)) {
+    return null;
+  }
+  return fs.readFileSync(filePath, 'utf-8');
+}
