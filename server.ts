@@ -169,3 +169,88 @@ function deductInventoryForOrder(order: OrderRecord): { deducted: boolean; lowSt
 function buildBootstrap(user: UserPublic): WorkspaceBootstrap {
   return {
     user,
+    settings: readJson<RestaurantSettings>('settings.json', {
+      id: 'rest-001',
+      name: 'Alder & Fig Kitchen',
+      tagline: 'Seasonal wood fired dining',
+      cuisine: 'Contemporary Seasonal Bistro',
+      address: '',
+      city: '',
+      phone: '',
+      email: '',
+      website: '',
+      timezone: 'UTC',
+      currency: 'USD',
+      currencySymbol: '$',
+      taxRate: 8.5,
+      serviceChargeRate: 5,
+      targetFoodCostPct: 29,
+      receiptFooter: 'Simulated local record only.',
+      serviceModes: { dineIn: true, takeout: true, privateDining: true },
+      businessHours: [],
+      permissions: getDefaultPermissions(),
+      updatedAt: new Date().toISOString(),
+    }),
+    categories: readJson<MenuCategory[]>('menu_categories.json', []),
+    menuItems: readJson<MenuItem[]>('menu_items.json', []),
+    tables: readJson<RestaurantTable[]>('tables.json', []),
+    reservations: readJson<Reservation[]>('reservations.json', []),
+    orders: readJson<OrderRecord[]>('orders.json', []),
+    kitchenTickets: readJson<KitchenTicket[]>('kitchen_tickets.json', []),
+    ingredients: readJson<Ingredient[]>('ingredients.json', []),
+    recipes: readJson<Recipe[]>('recipes.json', []),
+    suppliers: readJson<Supplier[]>('suppliers.json', []),
+    staff: readJson<StaffMember[]>('staff.json', []),
+    shifts: readJson<ShiftRecord[]>('shifts.json', []),
+    expenses: readJson<ExpenseRecord[]>('expenses.json', []),
+    backups: listBackups(),
+  };
+}
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, application: 'RestaurantOS' });
+});
+
+// Public demo summary (safe read-only metadata for landing page preview)
+app.get('/api/public/preview', (_req, res) => {
+  const settings = readJson<RestaurantSettings>('settings.json', {
+    name: 'Alder & Fig Kitchen',
+    currencySymbol: '$',
+  } as RestaurantSettings);
+  const orders = readJson<OrderRecord[]>('orders.json', []);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  const reservations = readJson<Reservation[]>('reservations.json', []);
+  const tickets = readJson<KitchenTicket[]>('kitchen_tickets.json', []);
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+
+  const paidRevenue = orders
+    .filter((o) => o.paymentStatus === 'paid_simulated')
+    .reduce((sum, o) => sum + o.total, 0);
+  const occupiedCount = tables.filter((t) => t.status === 'seated').length;
+
+  res.json({
+    restaurantName: settings.name,
+    currencySymbol: settings.currencySymbol,
+    simulatedRevenue: Number(paidRevenue.toFixed(2)),
+    activeOrders: orders.filter((o) => !['completed', 'cancelled'].includes(o.status)).length,
+    tablesOccupied: occupiedCount,
+    totalTables: tables.length,
+    upcomingReservations: reservations.filter((r) => r.status === 'confirmed').length,
+    openTickets: tickets.filter((t) => t.status !== 'completed').length,
+    lowStockAlerts: ingredients.filter((i) => i.quantity <= i.reorderThreshold).length,
+  });
+});
+
+// Auth routes
+app.post('/api/auth/register', (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+  const requestedRole = String(req.body?.role ?? 'owner') as UserRole;
+  const phone = String(req.body?.phone ?? '').trim();
+
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Please enter your full name.' });
+    return;
+  }
