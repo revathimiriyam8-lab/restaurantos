@@ -425,3 +425,89 @@ app.post('/api/categories', requireAuth, requireRoles(['owner', 'manager']), (re
   categories.push(item);
   writeJson('menu_categories.json', categories);
   res.status(201).json(item);
+});
+
+app.put('/api/categories/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const categories = readJson<MenuCategory[]>('menu_categories.json', []);
+  const idx = categories.findIndex((c) => c.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Category not found.' }); return; }
+  categories[idx] = {
+    ...categories[idx],
+    name: String(req.body?.name ?? categories[idx].name).trim(),
+    description: String(req.body?.description ?? categories[idx].description).trim(),
+    active: req.body?.active !== undefined ? Boolean(req.body.active) : categories[idx].active,
+  };
+  writeJson('menu_categories.json', categories);
+  res.json(categories[idx]);
+});
+
+app.delete('/api/categories/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const items = readJson<MenuItem[]>('menu_items.json', []);
+  if (items.some((i) => i.categoryId === req.params.id)) {
+    res.status(400).json({ error: 'Move or delete menu items in this category first.' });
+    return;
+  }
+  const categories = readJson<MenuCategory[]>('menu_categories.json', []).filter((c) => c.id !== req.params.id);
+  writeJson('menu_categories.json', categories);
+  res.json({ ok: true });
+});
+
+// Menu items
+app.post('/api/menu', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  const price = Number(req.body?.price ?? 0);
+  const categoryId = String(req.body?.categoryId ?? '').trim();
+  if (!name || !categoryId || Number.isNaN(price) || price < 0) {
+    res.status(400).json({ error: 'Menu item name, category, and valid price are required.' });
+    return;
+  }
+  const items = readJson<MenuItem[]>('menu_items.json', []);
+  const created: MenuItem = {
+    id: makeId('item'),
+    categoryId,
+    name,
+    description: String(req.body?.description ?? '').trim(),
+    price: Number(price.toFixed(2)),
+    station: (req.body?.station ?? 'Hot Line') as MenuItem['station'],
+    prepMinutes: Math.max(1, Number(req.body?.prepMinutes ?? 12)),
+    dietaryTags: Array.isArray(req.body?.dietaryTags) ? req.body.dietaryTags.map(String) : [],
+    available: req.body?.available !== false,
+    imageUrl: sanitizeUrl(req.body?.imageUrl),
+    accentTone: (['aubergine', 'burnt', 'olive', 'cream'].includes(req.body?.accentTone) ? req.body.accentTone : 'aubergine') as MenuItem['accentTone'],
+    createdAt: new Date().toISOString(),
+  };
+  items.push(created);
+  writeJson('menu_items.json', items);
+  res.status(201).json(created);
+});
+
+app.put('/api/menu/:id', requireAuth, requireRoles(['owner', 'manager', 'kitchen']), (req, res) => {
+  const items = readJson<MenuItem[]>('menu_items.json', []);
+  const idx = items.findIndex((i) => i.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Menu item not found.' }); return; }
+  const current = items[idx];
+  const price = req.body?.price !== undefined ? Number(req.body.price) : current.price;
+  if (Number.isNaN(price) || price < 0) {
+    res.status(400).json({ error: 'Please provide a valid non-negative price.' });
+    return;
+  }
+  items[idx] = {
+    ...current,
+    categoryId: String(req.body?.categoryId ?? current.categoryId),
+    name: String(req.body?.name ?? current.name).trim() || current.name,
+    description: String(req.body?.description ?? current.description).trim(),
+    price: Number(price.toFixed(2)),
+    station: (req.body?.station ?? current.station) as MenuItem['station'],
+    prepMinutes: Math.max(1, Number(req.body?.prepMinutes ?? current.prepMinutes)),
+    dietaryTags: Array.isArray(req.body?.dietaryTags) ? req.body.dietaryTags.map(String) : current.dietaryTags,
+    available: req.body?.available !== undefined ? Boolean(req.body.available) : current.available,
+    imageUrl: req.body?.imageUrl !== undefined ? sanitizeUrl(req.body.imageUrl) : current.imageUrl,
+    accentTone: (['aubergine', 'burnt', 'olive', 'cream'].includes(req.body?.accentTone) ? req.body.accentTone : current.accentTone) as MenuItem['accentTone'],
+  };
+  writeJson('menu_items.json', items);
+  res.json(items[idx]);
+});
+
+app.delete('/api/menu/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const items = readJson<MenuItem[]>('menu_items.json', []).filter((i) => i.id !== req.params.id);
+  writeJson('menu_items.json', items);
