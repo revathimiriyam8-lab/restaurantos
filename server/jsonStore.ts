@@ -29,3 +29,34 @@ export function ensureDataDirectories(): void {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(BACKUPS_DIR)) {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+  }
+}
+
+function resolveStorePath(filename: StoreFilename): string {
+  const resolved = path.resolve(DATA_DIR, filename);
+  if (!resolved.startsWith(DATA_DIR + path.sep)) {
+    throw new Error('Invalid store file path.');
+  }
+  return resolved;
+}
+
+export function readJson<T>(filename: StoreFilename, fallback: T): T {
+  ensureDataDirectories();
+  const filePath = resolveStorePath(filename);
+  if (!fs.existsSync(filePath)) {
+    return fallback;
+  }
+  try {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    if (!raw.trim()) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJson<T>(filename: StoreFilename, data: T): void {
+  ensureDataDirectories();
+  const filePath = resolveStorePath(filename);
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
