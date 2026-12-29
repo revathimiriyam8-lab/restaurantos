@@ -60,3 +60,34 @@ export function writeJson<T>(filename: StoreFilename, data: T): void {
   ensureDataDirectories();
   const filePath = resolveStorePath(filename);
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+export function createBackupSnapshot(): { entry: BackupEntry; payload: Record<string, unknown> } {
+  ensureDataDirectories();
+  const payload: Record<string, unknown> = {
+    exportedAt: new Date().toISOString(),
+    application: 'RestaurantOS',
+  };
+  for (const filename of ALLOWED_FILES) {
+    if (filename === 'users.json') continue;
+    payload[filename.replace('.json', '')] = readJson(filename, null);
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const backupName = `restaurantos-backup-${stamp}.json`;
+  const backupPath = path.resolve(BACKUPS_DIR, backupName);
+  if (!backupPath.startsWith(BACKUPS_DIR + path.sep)) {
+    throw new Error('Invalid backup path.');
+  }
+  const serialized = JSON.stringify(payload, null, 2);
+  fs.writeFileSync(backupPath, serialized, 'utf-8');
+  const stats = fs.statSync(backupPath);
+  return {
+    entry: {
+      filename: backupName,
+      createdAt: new Date().toISOString(),
+      sizeBytes: stats.size,
+    },
+    payload,
+  };
