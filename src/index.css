@@ -48,3 +48,54 @@
   --surface-muted: #e3d9c9;
   --surface-dark: #241b20;
   --surface-dark-card: #2f232a;
+  --surface-dark-elevated: #3a2b34;
+
+  --text-primary: #241b20;
+  --text-secondary: #53424c;
+  --text-tertiary: #6d5b65;
+  --text-inverted: #f8f4ee;
+
+  --border-subtle: #ddd3c3;
+  --border-strong: #c8bba6;
+  --border-dark: #4a3a43;
+
+  --action-primary: #45343e;
+  --action-primary-hover: #35272f;
+  --action-accent: #a4512d;
+  --action-accent-hover: #8f4323;
+  --accent-display: #c46b43;
+  --olive-base: #7f8566;
+  --olive-text: #4a5038;
+}
+
+@layer base {
+  html {
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
