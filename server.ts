@@ -1024,3 +1024,88 @@ app.put('/api/suppliers/:id', requireAuth, requireRoles(['owner', 'manager']), (
   const suppliers = readJson<Supplier[]>('suppliers.json', []);
   const idx = suppliers.findIndex((s) => s.id === req.params.id);
   if (idx === -1) { res.status(404).json({ error: 'Supplier not found.' }); return; }
+  suppliers[idx] = {
+    ...suppliers[idx],
+    name: String(req.body?.name ?? suppliers[idx].name).trim(),
+    contactName: String(req.body?.contactName ?? suppliers[idx].contactName).trim(),
+    phone: String(req.body?.phone ?? suppliers[idx].phone).trim(),
+    email: String(req.body?.email ?? suppliers[idx].email).trim(),
+    category: String(req.body?.category ?? suppliers[idx].category).trim(),
+    leadTimeDays: Math.max(1, Number(req.body?.leadTimeDays ?? suppliers[idx].leadTimeDays)),
+    paymentTerms: String(req.body?.paymentTerms ?? suppliers[idx].paymentTerms).trim(),
+    address: String(req.body?.address ?? suppliers[idx].address).trim(),
+    notes: String(req.body?.notes ?? suppliers[idx].notes).trim(),
+  };
+  writeJson('suppliers.json', suppliers);
+  res.json(suppliers[idx]);
+});
+
+app.post('/api/suppliers/:id/purchase-orders', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const suppliers = readJson<Supplier[]>('suppliers.json', []);
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+  const supplier = suppliers.find((s) => s.id === req.params.id);
+  if (!supplier) { res.status(404).json({ error: 'Supplier not found.' }); return; }
+
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (rawItems.length === 0) {
+    res.status(400).json({ error: 'Add at least one ingredient to the purchase order.' });
+    return;
+  }
+
+  const poItems = rawItems
+    .map((r: { ingredientId: string; quantity: number }) => {
+      const ing = ingredients.find((i) => i.id === r.ingredientId);
+      if (!ing || Number(r.quantity) <= 0) return null;
+      return {
+        ingredientId: ing.id,
+        ingredientName: ing.name,
+        quantity: Number(r.quantity),
+        unit: ing.unit,
+        unitCost: ing.unitCost,
+      };
+    })
+    .filter(Boolean) as SupplierPurchaseOrder['items'];
+
+  const totalAmount = Number(poItems.reduce((sum, i) => sum + i.quantity * i.unitCost, 0).toFixed(2));
+  const today = new Date().toISOString().slice(0, 10);
+  const expected = new Date(Date.now() + supplier.leadTimeDays * 86_400_000).toISOString().slice(0, 10);
+
+  const po: SupplierPurchaseOrder = {
+    id: makeId('po'),
+    poNumber: `PO-${Math.floor(2050 + Math.random() * 800)}`,
+    orderDate: today,
+    expectedDate: String(req.body?.expectedDate ?? expected),
+    status: 'ordered',
+    items: poItems,
+    totalAmount,
+    receivedAt: null,
+  };
+  supplier.purchaseOrders.unshift(po);
+  writeJson('suppliers.json', suppliers);
+  res.status(201).json({ supplier, po });
+});
+
+app.post('/api/suppliers/:id/purchase-orders/:poId/receive', requireAuth, requireRoles(['owner', 'manager', 'kitchen']), (req, res) => {
+  const suppliers = readJson<Supplier[]>('suppliers.json', []);
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+  const expenses = readJson<ExpenseRecord[]>('expenses.json', []);
+
+  const supplier = suppliers.find((s) => s.id === req.params.id);
+  const po = supplier?.purchaseOrders.find((p) => p.id === req.params.poId);
+  if (!supplier || !po) { res.status(404).json({ error: 'Purchase order not found.' }); return; }
+  if (po.status === 'received') {
+    res.status(400).json({ error: 'This purchase order has already been received.' });
+    return;
+  }
+
+  po.status = 'received';
+  po.receivedAt = new Date().toISOString();
+
+  for (const line of po.items) {
+    const ing = ingredients.find((i) => i.id === line.ingredientId);
+    if (ing) {
+      ing.quantity = Number((ing.quantity + line.quantity).toFixed(3));
+      ing.lastUpdated = new Date().toISOString();
+    }
+  }
+
