@@ -261,3 +261,69 @@ export interface StaffMember {
   hourlyRate: number;
   hireDate: string;
   active: boolean;
+  attendance: AttendanceRecord[];
+}
+
+export interface ShiftRecord {
+  id: string;
+  staffId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  station: string;
+  notes: string;
+}
+
+export interface ExpenseRecord {
+  id: string;
+  date: string;
+  category: ExpenseCategory;
+  vendor: string;
+  description: string;
+  amount: number;
+  paymentMethod: string;
+  status: 'paid_simulated' | 'pending';
+  notes: string;
+  createdAt: string;
+}
+
+export interface BackupEntry {
+  filename: string;
+  createdAt: string;
+  sizeBytes: number;
+}
+
+export interface WorkspaceBootstrap {
+  user: UserPublic;
+  settings: RestaurantSettings;
+  categories: MenuCategory[];
+  menuItems: MenuItem[];
+  tables: RestaurantTable[];
+  reservations: Reservation[];
+  orders: OrderRecord[];
+  kitchenTickets: KitchenTicket[];
+  ingredients: Ingredient[];
+  recipes: Recipe[];
+  suppliers: Supplier[];
+  staff: StaffMember[];
+  shifts: ShiftRecord[];
+  expenses: ExpenseRecord[];
+  backups: BackupEntry[];
+}
+
+export type ModuleId =
+  | 'dashboard'
+  | 'orders'
+  | 'kitchen'
+  | 'tables'
+  | 'reservations'
+  | 'menu'
+  | 'recipes'
+  | 'inventory'
+  | 'suppliers'
+  | 'staff'
+  | 'shifts'
+  | 'expenses'
+  | 'reports'
+  | 'profile'
+  | 'settings';
