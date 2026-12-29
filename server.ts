@@ -1280,3 +1280,89 @@ app.post('/api/backups', requireAuth, requireRoles(['owner']), (_req, res) => {
 app.get('/api/backups/:filename', requireAuth, requireRoles(['owner']), (req, res) => {
   const content = readBackupFile(String(req.params.filename));
   if (!content) {
+    res.status(404).json({ error: 'Backup file not found.' });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="${String(req.params.filename).replace(/[^A-Za-z0-9.-]/g, '')}"`);
+  res.send(content);
+});
+
+// CSV Exports
+app.get('/api/export/:type', requireAuth, (req, res) => {
+  const exportType = String(req.params.type);
+  let rows: string[][] = [];
+
+  if (exportType === 'orders') {
+    const orders = readJson<OrderRecord[]>('orders.json', []);
+    rows = [
+      ['Order Number', 'Type', 'Table', 'Guest', 'Server', 'Status', 'Payment', 'Subtotal', 'Tax', 'Service Charge', 'Total', 'Created At'],
+      ...orders.map((o) => [
+        o.orderNumber, o.type, o.tableNumber ?? 'Takeout', o.guestName, o.serverName,
+        o.status, o.paymentStatus, o.subtotal.toFixed(2), o.taxAmount.toFixed(2),
+        o.serviceChargeAmount.toFixed(2), o.total.toFixed(2), o.createdAt,
+      ]),
+    ];
+  } else if (exportType === 'inventory') {
+    const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+    rows = [
+      ['SKU', 'Name', 'Category', 'Quantity', 'Unit', 'Reorder Threshold', 'Unit Cost', 'Stock Value'],
+      ...ingredients.map((i) => [
+        i.sku, i.name, i.category, String(i.quantity), i.unit,
+        String(i.reorderThreshold), i.unitCost.toFixed(2), (i.quantity * i.unitCost).toFixed(2),
+      ]),
+    ];
+  } else if (exportType === 'expenses') {
+    const expenses = readJson<ExpenseRecord[]>('expenses.json', []);
+    rows = [
+      ['Date', 'Category', 'Vendor', 'Description', 'Amount', 'Payment Method', 'Status'],
+      ...expenses.map((e) => [e.date, e.category, e.vendor, e.description, e.amount.toFixed(2), e.paymentMethod, e.status]),
+    ];
+  } else if (exportType === 'menu') {
+    const menuItems = readJson<MenuItem[]>('menu_items.json', []);
+    const categories = readJson<MenuCategory[]>('menu_categories.json', []);
+    rows = [
+      ['Name', 'Category', 'Station', 'Price', 'Prep Minutes', 'Available'],
+      ...menuItems.map((m) => [
+        m.name, categories.find((c) => c.id === m.categoryId)?.name ?? '', m.station,
+        m.price.toFixed(2), String(m.prepMinutes), m.available ? 'Yes' : 'No',
+      ]),
+    ];
+  } else {
+    res.status(400).json({ error: 'Unsupported export type.' });
+    return;
+  }
+
+  const csv = rows.map((row) => row.map(safeCsvCell).join(',')).join('\n');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="restaurantos-${exportType}.csv"`);
+  res.send(csv);
+});
+
+async function start(): Promise<void> {
+  const isProd = process.env.NODE_ENV === 'production';
+  const PORT = Number(process.env.PORT ?? 3000);
+
+  if (!isProd) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`RestaurantOS running at http://localhost:${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start RestaurantOS server:', err);
+  process.exit(1);
+});
