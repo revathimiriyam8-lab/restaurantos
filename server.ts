@@ -83,3 +83,89 @@ function safeCsvCell(value: unknown): string {
   const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
   return `"${neutralized.replace(/"/g, '""')}"`;
 }
+
+function createSession(user: UserPublic): string {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { token, user, createdAt: Date.now() });
+  return token;
+}
+
+function toPublicUser(u: UserRecord): UserPublic {
+  const { passwordHash: _h, passwordSalt: _s, ...pub } = u;
+  return pub;
+}
+
+function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token) {
+    res.status(401).json({ error: 'Please sign in to access RestaurantOS.' });
+    return;
+  }
+  const session = sessions.get(token);
+  if (!session || Date.now() - session.createdAt > SESSION_TTL_MS) {
+    if (session) sessions.delete(token);
+    res.status(401).json({ error: 'Your session expired. Please sign in again.' });
+    return;
+  }
+  req.sessionUser = session.user;
+  req.sessionToken = token;
+  next();
+}
+
+function requireRoles(roles: UserRole[]) {
+  return (req: AuthedRequest, res: Response, next: NextFunction): void => {
+    if (!req.sessionUser || !roles.includes(req.sessionUser.role)) {
+      res.status(403).json({ error: 'Your role does not have permission for this action.' });
+      return;
+    }
+    next();
+  };
+}
+
+function recalcOrderTotals(items: OrderItem[], settings: RestaurantSettings) {
+  const subtotal = Number(items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0).toFixed(2));
+  const taxAmount = Number((subtotal * (settings.taxRate / 100)).toFixed(2));
+  const serviceChargeAmount = Number((subtotal * (settings.serviceChargeRate / 100)).toFixed(2));
+  const total = Number((subtotal + taxAmount + serviceChargeAmount).toFixed(2));
+  return { subtotal, taxAmount, serviceChargeAmount, total };
+}
+
+function deductInventoryForOrder(order: OrderRecord): { deducted: boolean; lowStockCount: number } {
+  if (order.inventoryDeducted) {
+    const existingIngredients = readJson<Ingredient[]>('ingredients.json', []);
+    return {
+      deducted: false,
+      lowStockCount: existingIngredients.filter((i) => i.quantity <= i.reorderThreshold).length,
+    };
+  }
+  const recipes = readJson<Recipe[]>('recipes.json', []);
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+  const recipeByMenuId = new Map<string, Recipe>();
+  for (const r of recipes) recipeByMenuId.set(r.menuItemId, r);
+
+  let changed = false;
+  for (const item of order.items) {
+    const recipe = recipeByMenuId.get(item.menuItemId);
+    if (!recipe) continue;
+    for (const line of recipe.lines) {
+      const ing = ingredients.find((x) => x.id === line.ingredientId);
+      if (!ing) continue;
+      const usage = (line.quantity / Math.max(1, recipe.yieldServings)) * item.quantity;
+      ing.quantity = Math.max(0, Number((ing.quantity - usage).toFixed(3)));
+      ing.lastUpdated = new Date().toISOString();
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeJson('ingredients.json', ingredients);
+  }
+  return {
+    deducted: true,
+    lowStockCount: ingredients.filter((i) => i.quantity <= i.reorderThreshold).length,
+  };
+}
+
+function buildBootstrap(user: UserPublic): WorkspaceBootstrap {
+  return {
+    user,
