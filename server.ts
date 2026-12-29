@@ -596,3 +596,89 @@ app.post('/api/reservations', requireAuth, requireRoles(['owner', 'manager', 'se
     status: (req.body?.status ?? 'confirmed') as Reservation['status'],
     notes: String(req.body?.notes ?? '').trim(),
     createdAt: new Date().toISOString(),
+  };
+
+  if (tableId) {
+    const tbl = tables.find((t) => t.id === tableId);
+    if (tbl && (created.status === 'confirmed' || created.status === 'seated')) {
+      tbl.status = created.status === 'seated' ? 'seated' : 'reserved';
+      tbl.currentReservationId = created.id;
+      writeJson('tables.json', tables);
+    }
+  }
+
+  reservations.unshift(created);
+  writeJson('reservations.json', reservations);
+  res.status(201).json({ reservation: created, tables });
+});
+
+app.put('/api/reservations/:id', requireAuth, requireRoles(['owner', 'manager', 'service']), (req, res) => {
+  const reservations = readJson<Reservation[]>('reservations.json', []);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  const idx = reservations.findIndex((r) => r.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Reservation not found.' }); return; }
+
+  const prev = reservations[idx];
+  const nextTableId = req.body?.tableId !== undefined ? (req.body.tableId || null) : prev.tableId;
+  const nextStatus = (req.body?.status ?? prev.status) as Reservation['status'];
+
+  // Release previous table if changed or closed
+  if (prev.tableId && (prev.tableId !== nextTableId || ['completed', 'cancelled', 'no_show'].includes(nextStatus))) {
+    const oldTbl = tables.find((t) => t.id === prev.tableId);
+    if (oldTbl && oldTbl.currentReservationId === prev.id) {
+      oldTbl.currentReservationId = null;
+      if (!oldTbl.currentOrderId) {
+        oldTbl.status = nextStatus === 'completed' ? 'clearing' : 'available';
+      }
+    }
+  }
+
+  // Assign new table
+  if (nextTableId && (nextStatus === 'confirmed' || nextStatus === 'seated')) {
+    const targetTbl = tables.find((t) => t.id === nextTableId);
+    if (!targetTbl) {
+      res.status(400).json({ error: 'Selected table was not found.' });
+      return;
+    }
+    targetTbl.status = nextStatus === 'seated' ? 'seated' : 'reserved';
+    targetTbl.currentReservationId = prev.id;
+  }
+
+  reservations[idx] = {
+    ...prev,
+    guestName: String(req.body?.guestName ?? prev.guestName).trim(),
+    guestPhone: String(req.body?.guestPhone ?? prev.guestPhone).trim(),
+    guestEmail: String(req.body?.guestEmail ?? prev.guestEmail).trim(),
+    date: String(req.body?.date ?? prev.date).trim(),
+    time: String(req.body?.time ?? prev.time).trim(),
+    partySize: Math.max(1, Number(req.body?.partySize ?? prev.partySize)),
+    tableId: nextTableId,
+    status: nextStatus,
+    notes: String(req.body?.notes ?? prev.notes).trim(),
+  };
+
+  writeJson('reservations.json', reservations);
+  writeJson('tables.json', tables);
+  res.json({ reservation: reservations[idx], tables });
+});
+
+app.delete('/api/reservations/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const reservations = readJson<Reservation[]>('reservations.json', []);
+  const target = reservations.find((r) => r.id === req.params.id);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  if (target?.tableId) {
+    const tbl = tables.find((t) => t.id === target.tableId);
+    if (tbl && tbl.currentReservationId === target.id) {
+      tbl.currentReservationId = null;
+      if (!tbl.currentOrderId) tbl.status = 'available';
+      writeJson('tables.json', tables);
+    }
+  }
+  writeJson('reservations.json', reservations.filter((r) => r.id !== req.params.id));
+  res.json({ ok: true, tables });
+});
+
+// Orders (linked to menu items, tables, kitchen tickets, and inventory recipes)
+app.post('/api/orders', requireAuth, requireRoles(['owner', 'manager', 'service']), (req: AuthedRequest, res) => {
+  const settings = readJson<RestaurantSettings>('settings.json', {} as RestaurantSettings);
+  const menuItems = readJson<MenuItem[]>('menu_items.json', []);
