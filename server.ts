@@ -682,3 +682,88 @@ app.delete('/api/reservations/:id', requireAuth, requireRoles(['owner', 'manager
 app.post('/api/orders', requireAuth, requireRoles(['owner', 'manager', 'service']), (req: AuthedRequest, res) => {
   const settings = readJson<RestaurantSettings>('settings.json', {} as RestaurantSettings);
   const menuItems = readJson<MenuItem[]>('menu_items.json', []);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  const orders = readJson<OrderRecord[]>('orders.json', []);
+  const tickets = readJson<KitchenTicket[]>('kitchen_tickets.json', []);
+
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (rawItems.length === 0) {
+    res.status(400).json({ error: 'Add at least one menu item to place an order.' });
+    return;
+  }
+
+  const orderItems: OrderItem[] = [];
+  for (const raw of rawItems) {
+    const menuItem = menuItems.find((m) => m.id === raw.menuItemId);
+    if (!menuItem) {
+      res.status(400).json({ error: 'One of the selected menu items no longer exists.' });
+      return;
+    }
+    const qty = Math.max(1, Math.round(Number(raw.quantity ?? 1)));
+    orderItems.push({
+      id: makeId('oi'),
+      menuItemId: menuItem.id,
+      name: menuItem.name,
+      unitPrice: menuItem.price,
+      quantity: qty,
+      station: menuItem.station,
+      notes: String(raw.notes ?? '').trim(),
+      completed: false,
+    });
+  }
+
+  const type = req.body?.type === 'takeout' ? 'takeout' : 'dine_in';
+  const tableId = type === 'dine_in' && req.body?.tableId ? String(req.body.tableId) : null;
+  const linkedTable = tableId ? tables.find((t) => t.id === tableId) ?? null : null;
+  const nextNumber = `ROS-${1044 + orders.length}`;
+  const totals = recalcOrderTotals(orderItems, settings);
+  const now = new Date().toISOString();
+  const priority = (['standard', 'rush', 'vip'].includes(req.body?.priority) ? req.body.priority : 'standard') as OrderRecord['priority'];
+
+  const order: OrderRecord = {
+    id: makeId('ord'),
+    orderNumber: nextNumber,
+    type,
+    tableId: linkedTable?.id ?? null,
+    tableNumber: linkedTable?.number ?? null,
+    guestName: String(req.body?.guestName ?? (linkedTable ? `Table ${linkedTable.number}` : 'Takeout guest')).trim(),
+    serverName: String(req.body?.serverName ?? req.sessionUser?.name ?? 'Staff').trim(),
+    items: orderItems,
+    ...totals,
+    taxRate: settings.taxRate,
+    serviceChargeRate: settings.serviceChargeRate,
+    status: 'in_kitchen',
+    priority,
+    paymentStatus: 'unpaid',
+    paymentMethod: null,
+    paidAt: null,
+    inventoryDeducted: false,
+    notes: String(req.body?.notes ?? '').trim(),
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  // Deduct recipe ingredients once on creation
+  const invResult = deductInventoryForOrder(order);
+  order.inventoryDeducted = invResult.deducted || order.inventoryDeducted;
+
+  // Create linked kitchen ticket
+  const ticket: KitchenTicket = {
+    id: makeId('kt'),
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    tableLabel: linkedTable ? `Table ${linkedTable.number}` : 'Takeout',
+    type: order.type,
+    priority: order.priority,
+    status: 'new',
+    items: orderItems.map((i) => ({
+      orderItemId: i.id,
+      menuItemId: i.menuItemId,
+      name: i.name,
+      quantity: i.quantity,
+      station: i.station,
+      notes: i.notes,
+      completed: false,
+    })),
+    createdAt: now,
+    updatedAt: now,
