@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --color-aubergine-950: #181216;
+  --color-aubergine-900: #241b20;
+  --color-aubergine-850: #2f232a;
+  --color-aubergine-800: #3a2b34;
+  --color-aubergine-700: #45343e;
+  --color-aubergine-600: #594450;
+  --color-aubergine-500: #6e5764;
+  --color-aubergine-300: #a5929d;
+  --color-aubergine-200: #c8bcc2;
+  --color-aubergine-100: #e5dfe2;
+
+  --color-cream-50: #fcfaf7;
+  --color-cream-100: #f8f4ee;
+  --color-cream-200: #f3ede3;
+  --color-cream-300: #e8dfd1;
+  --color-cream-400: #d8cbb8;
+  --color-cream-500: #bfaef3;
+
+  --color-burnt-700: #8f4323;
+  --color-burnt-600: #a4512d;
+  --color-burnt-500: #c46b43;
+  --color-burnt-200: #efd3c5;
+  --color-burnt-100: #f8ebe4;
+
+  --color-olive-700: #4a5038;
+  --color-olive-600: #5c6247;
+  --color-olive-500: #7f8566;
+  --color-olive-200: #d7dbc8;
+  --color-olive-100: #eef0e6;
+
+  --color-amber-700: #86520e;
+  --color-amber-100: #fbf1e0;
+  --color-danger-700: #8c2d2d;
+  --color-danger-600: #a83838;
+  --color-danger-100: #f9e6e6;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --surface-canvas: #f3ede3;
+  --surface-elevated: #fcfaf7;
+  --surface-subtle: #ebe3d6;
+  --surface-muted: #e3d9c9;
+  --surface-dark: #241b20;
+  --surface-dark-card: #2f232a;
