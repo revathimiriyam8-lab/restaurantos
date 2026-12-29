@@ -129,3 +129,69 @@ export interface OrderItem {
   menuItemId: string;
   name: string;
   unitPrice: number;
+  quantity: number;
+  station: KitchenStation;
+  notes: string;
+  completed?: boolean;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  type: OrderType;
+  tableId: string | null;
+  tableNumber: string | null;
+  guestName: string;
+  serverName: string;
+  items: OrderItem[];
+  subtotal: number;
+  taxRate: number;
+  taxAmount: number;
+  serviceChargeRate: number;
+  serviceChargeAmount: number;
+  total: number;
+  status: OrderStatus;
+  priority: TicketPriority;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod | null;
+  paidAt: string | null;
+  inventoryDeducted: boolean;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface KitchenTicketItem {
+  orderItemId: string;
+  menuItemId: string;
+  name: string;
+  quantity: number;
+  station: KitchenStation;
+  notes: string;
+  completed: boolean;
+}
+
+export interface KitchenTicket {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  tableLabel: string;
+  type: OrderType;
+  priority: TicketPriority;
+  status: TicketStatus;
+  items: KitchenTicketItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Ingredient {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  quantity: number;
+  unit: 'kg' | 'g' | 'L' | 'ml' | 'pcs' | 'bunch';
+  reorderThreshold: number;
+  unitCost: number;
+  supplierId: string | null;
+  lastUpdated: string;
