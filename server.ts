@@ -938,3 +938,89 @@ app.post('/api/ingredients', requireAuth, requireRoles(['owner', 'manager', 'kit
   res.status(201).json(created);
 });
 
+app.put('/api/ingredients/:id', requireAuth, requireRoles(['owner', 'manager', 'kitchen']), (req, res) => {
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+  const idx = ingredients.findIndex((i) => i.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Ingredient not found.' }); return; }
+  const curr = ingredients[idx];
+  const adjustDelta = req.body?.adjustDelta !== undefined ? Number(req.body.adjustDelta) : null;
+  const nextQty = adjustDelta !== null
+    ? Math.max(0, Number((curr.quantity + adjustDelta).toFixed(3)))
+    : Math.max(0, Number(req.body?.quantity ?? curr.quantity));
+
+  ingredients[idx] = {
+    ...curr,
+    sku: String(req.body?.sku ?? curr.sku).trim(),
+    name: String(req.body?.name ?? curr.name).trim(),
+    category: String(req.body?.category ?? curr.category).trim(),
+    quantity: nextQty,
+    unit: (req.body?.unit ?? curr.unit) as Ingredient['unit'],
+    reorderThreshold: Math.max(0, Number(req.body?.reorderThreshold ?? curr.reorderThreshold)),
+    unitCost: Math.max(0, Number(req.body?.unitCost ?? curr.unitCost)),
+    supplierId: req.body?.supplierId !== undefined ? (req.body.supplierId || null) : curr.supplierId,
+    lastUpdated: new Date().toISOString(),
+  };
+  writeJson('ingredients.json', ingredients);
+  res.json(ingredients[idx]);
+});
+
+app.delete('/api/ingredients/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []).filter((i) => i.id !== req.params.id);
+  writeJson('ingredients.json', ingredients);
+  res.json({ ok: true });
+});
+
+// Recipes
+app.put('/api/recipes/:menuItemId', requireAuth, requireRoles(['owner', 'manager', 'kitchen']), (req, res) => {
+  const recipes = readJson<Recipe[]>('recipes.json', []);
+  const lines = Array.isArray(req.body?.lines)
+    ? req.body.lines
+        .filter((l: { ingredientId?: string; quantity?: number }) => l.ingredientId && Number(l.quantity) > 0)
+        .map((l: { ingredientId: string; quantity: number }) => ({
+          ingredientId: String(l.ingredientId),
+          quantity: Number(l.quantity),
+        }))
+    : [];
+
+  const idx = recipes.findIndex((r) => r.menuItemId === req.params.menuItemId);
+  const record: Recipe = {
+    id: idx !== -1 ? recipes[idx].id : makeId('rec'),
+    menuItemId: req.params.menuItemId,
+    yieldServings: Math.max(1, Number(req.body?.yieldServings ?? 1)),
+    notes: String(req.body?.notes ?? '').trim(),
+    lines,
+    updatedAt: new Date().toISOString(),
+  };
+  if (idx !== -1) recipes[idx] = record;
+  else recipes.push(record);
+  writeJson('recipes.json', recipes);
+  res.json(record);
+});
+
+// Suppliers & Purchase Orders
+app.post('/api/suppliers', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  if (!name) { res.status(400).json({ error: 'Supplier name is required.' }); return; }
+  const suppliers = readJson<Supplier[]>('suppliers.json', []);
+  const created: Supplier = {
+    id: makeId('sup'),
+    name,
+    contactName: String(req.body?.contactName ?? '').trim(),
+    phone: String(req.body?.phone ?? '').trim(),
+    email: String(req.body?.email ?? '').trim(),
+    category: String(req.body?.category ?? 'General').trim(),
+    leadTimeDays: Math.max(1, Number(req.body?.leadTimeDays ?? 2)),
+    paymentTerms: String(req.body?.paymentTerms ?? 'Net 15').trim(),
+    address: String(req.body?.address ?? '').trim(),
+    notes: String(req.body?.notes ?? '').trim(),
+    purchaseOrders: [],
+  };
+  suppliers.push(created);
+  writeJson('suppliers.json', suppliers);
+  res.status(201).json(created);
+});
+
+app.put('/api/suppliers/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const suppliers = readJson<Supplier[]>('suppliers.json', []);
+  const idx = suppliers.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Supplier not found.' }); return; }
