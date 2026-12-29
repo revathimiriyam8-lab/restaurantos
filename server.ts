@@ -340,3 +340,88 @@ app.patch('/api/auth/profile', requireAuth, (req: AuthedRequest, res) => {
   const phone = String(req.body?.phone ?? user.phone).trim();
   if (name.length < 2) {
     res.status(400).json({ error: 'Name must be at least 2 characters.' });
+    return;
+  }
+  const updated: UserPublic = { ...user, name, phone };
+  if (!user.isDemo) {
+    const users = readJson<UserRecord[]>('users.json', []);
+    const idx = users.findIndex((u) => u.id === user.id);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], name, phone };
+      writeJson('users.json', users);
+    }
+  }
+  if (req.sessionToken) {
+    sessions.set(req.sessionToken, { token: req.sessionToken, user: updated, createdAt: Date.now() });
+  }
+  res.json({ user: updated });
+});
+
+// Workspace bootstrap
+app.get('/api/workspace', requireAuth, (req: AuthedRequest, res) => {
+  res.json(buildBootstrap(req.sessionUser!));
+});
+
+// Settings & Restaurant Profile
+app.put('/api/settings', requireAuth, requireRoles(['owner', 'manager']), (req: AuthedRequest, res) => {
+  const current = readJson<RestaurantSettings>('settings.json', {} as RestaurantSettings);
+  const body = req.body ?? {};
+  const isOwner = req.sessionUser?.role === 'owner';
+
+  const taxRate = Number(body.taxRate ?? current.taxRate);
+  const serviceChargeRate = Number(body.serviceChargeRate ?? current.serviceChargeRate);
+  const targetFoodCostPct = Number(body.targetFoodCostPct ?? current.targetFoodCostPct);
+  if (Number.isNaN(taxRate) || taxRate < 0 || taxRate > 35) {
+    res.status(400).json({ error: 'Tax rate must be between 0 and 35%.' });
+    return;
+  }
+  if (Number.isNaN(serviceChargeRate) || serviceChargeRate < 0 || serviceChargeRate > 35) {
+    res.status(400).json({ error: 'Service charge must be between 0 and 35%.' });
+    return;
+  }
+
+  const updated: RestaurantSettings = {
+    ...current,
+    name: String(body.name ?? current.name).trim() || current.name,
+    tagline: String(body.tagline ?? current.tagline).trim(),
+    cuisine: String(body.cuisine ?? current.cuisine).trim(),
+    address: String(body.address ?? current.address).trim(),
+    city: String(body.city ?? current.city).trim(),
+    phone: String(body.phone ?? current.phone).trim(),
+    email: String(body.email ?? current.email).trim(),
+    website: sanitizeUrl(body.website) ?? '',
+    timezone: String(body.timezone ?? current.timezone).trim() || current.timezone,
+    currency: String(body.currency ?? current.currency).trim() || current.currency,
+    currencySymbol: String(body.currencySymbol ?? current.currencySymbol).trim().slice(0, 3) || '$',
+    taxRate,
+    serviceChargeRate,
+    targetFoodCostPct: Number.isNaN(targetFoodCostPct) ? current.targetFoodCostPct : Math.max(5, Math.min(80, targetFoodCostPct)),
+    receiptFooter: String(body.receiptFooter ?? current.receiptFooter).trim(),
+    serviceModes: body.serviceModes ? {
+      dineIn: Boolean(body.serviceModes.dineIn),
+      takeout: Boolean(body.serviceModes.takeout),
+      privateDining: Boolean(body.serviceModes.privateDining),
+    } : current.serviceModes,
+    businessHours: Array.isArray(body.businessHours) ? body.businessHours : current.businessHours,
+    permissions: isOwner && body.permissions ? body.permissions : current.permissions,
+    updatedAt: new Date().toISOString(),
+  };
+  writeJson('settings.json', updated);
+  res.json(updated);
+});
+
+// Categories
+app.post('/api/categories', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  if (!name) { res.status(400).json({ error: 'Category name is required.' }); return; }
+  const categories = readJson<MenuCategory[]>('menu_categories.json', []);
+  const item: MenuCategory = {
+    id: makeId('cat'),
+    name,
+    description: String(req.body?.description ?? '').trim(),
+    sortOrder: categories.length + 1,
+    active: true,
+  };
+  categories.push(item);
+  writeJson('menu_categories.json', categories);
+  res.status(201).json(item);
