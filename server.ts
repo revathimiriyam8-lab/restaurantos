@@ -1109,3 +1109,89 @@ app.post('/api/suppliers/:id/purchase-orders/:poId/receive', requireAuth, requir
     }
   }
 
+  expenses.unshift({
+    id: makeId('exp'),
+    date: new Date().toISOString().slice(0, 10),
+    category: 'Food & Beverage',
+    vendor: supplier.name,
+    description: `Received delivery ${po.poNumber}`,
+    amount: po.totalAmount,
+    paymentMethod: 'Invoice simulated',
+    status: 'paid_simulated',
+    notes: 'Auto recorded from supplier purchase order receipt',
+    createdAt: new Date().toISOString(),
+  });
+
+  writeJson('suppliers.json', suppliers);
+  writeJson('ingredients.json', ingredients);
+  writeJson('expenses.json', expenses);
+  res.json({ supplier, ingredients, expenses });
+});
+
+// Staff & Attendance
+app.post('/api/staff', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  if (!name) { res.status(400).json({ error: 'Staff name is required.' }); return; }
+  const staff = readJson<StaffMember[]>('staff.json', []);
+  const created: StaffMember = {
+    id: makeId('stf'),
+    name,
+    email: String(req.body?.email ?? '').trim(),
+    phone: String(req.body?.phone ?? '').trim(),
+    role: (['owner', 'manager', 'kitchen', 'service'].includes(req.body?.role) ? req.body.role : 'service') as UserRole,
+    jobTitle: String(req.body?.jobTitle ?? 'Team Member').trim(),
+    hourlyRate: Math.max(0, Number(req.body?.hourlyRate ?? 20)),
+    hireDate: String(req.body?.hireDate ?? new Date().toISOString().slice(0, 10)),
+    active: true,
+    attendance: [],
+  };
+  staff.push(created);
+  writeJson('staff.json', staff);
+  res.status(201).json(created);
+});
+
+app.put('/api/staff/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const staff = readJson<StaffMember[]>('staff.json', []);
+  const idx = staff.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Staff member not found.' }); return; }
+  const curr = staff[idx];
+  staff[idx] = {
+    ...curr,
+    name: String(req.body?.name ?? curr.name).trim(),
+    email: String(req.body?.email ?? curr.email).trim(),
+    phone: String(req.body?.phone ?? curr.phone).trim(),
+    role: (req.body?.role ?? curr.role) as UserRole,
+    jobTitle: String(req.body?.jobTitle ?? curr.jobTitle).trim(),
+    hourlyRate: Math.max(0, Number(req.body?.hourlyRate ?? curr.hourlyRate)),
+    active: req.body?.active !== undefined ? Boolean(req.body.active) : curr.active,
+  };
+  writeJson('staff.json', staff);
+  res.json(staff[idx]);
+});
+
+app.post('/api/staff/:id/attendance', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const staff = readJson<StaffMember[]>('staff.json', []);
+  const member = staff.find((s) => s.id === req.params.id);
+  if (!member) { res.status(404).json({ error: 'Staff member not found.' }); return; }
+
+  const today = String(req.body?.date ?? new Date().toISOString().slice(0, 10));
+  const status = req.body?.status as StaffMember['attendance'][number]['status'];
+  const nowTime = new Date().toTimeString().slice(0, 5);
+  let record = member.attendance.find((a) => a.date === today);
+  if (!record) {
+    record = { date: today, status, clockIn: status === 'clocked_in' ? nowTime : null, clockOut: null };
+    member.attendance.unshift(record);
+  } else {
+    record.status = status;
+    if (status === 'clocked_in' && !record.clockIn) record.clockIn = nowTime;
+    if (status === 'clocked_out') record.clockOut = nowTime;
+  }
+  writeJson('staff.json', staff);
+  res.json(member);
+});
+
+// Shifts
+app.post('/api/shifts', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const staffId = String(req.body?.staffId ?? '').trim();
+  const date = String(req.body?.date ?? '').trim();
+  const startTime = String(req.body?.startTime ?? '').trim();
