@@ -767,3 +767,89 @@ app.post('/api/orders', requireAuth, requireRoles(['owner', 'manager', 'service'
     })),
     createdAt: now,
     updatedAt: now,
+  };
+
+  if (linkedTable) {
+    linkedTable.status = 'seated';
+    linkedTable.currentOrderId = order.id;
+    writeJson('tables.json', tables);
+  }
+
+  orders.unshift(order);
+  tickets.unshift(ticket);
+  writeJson('orders.json', orders);
+  writeJson('kitchen_tickets.json', tickets);
+
+  res.status(201).json({
+    order,
+    ticket,
+    tables,
+    ingredients: readJson<Ingredient[]>('ingredients.json', []),
+    lowStockCount: invResult.lowStockCount,
+  });
+});
+
+app.put('/api/orders/:id', requireAuth, (req: AuthedRequest, res) => {
+  const orders = readJson<OrderRecord[]>('orders.json', []);
+  const tickets = readJson<KitchenTicket[]>('kitchen_tickets.json', []);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  const idx = orders.findIndex((o) => o.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Order not found.' }); return; }
+
+  const order = orders[idx];
+  const nextStatus = (req.body?.status ?? order.status) as OrderStatus;
+  order.status = nextStatus;
+  if (req.body?.notes !== undefined) order.notes = String(req.body.notes).trim();
+  if (req.body?.priority && ['standard', 'rush', 'vip'].includes(req.body.priority)) {
+    order.priority = req.body.priority;
+  }
+
+  if (req.body?.recordPayment && req.body?.paymentMethod) {
+    const method = String(req.body.paymentMethod) as PaymentMethod;
+    if (['card_simulated', 'cash_simulated', 'split_simulated'].includes(method)) {
+      order.paymentStatus = 'paid_simulated';
+      order.paymentMethod = method;
+      order.paidAt = new Date().toISOString();
+      order.status = 'completed';
+    }
+  }
+
+  // Ensure recipe inventory deduction occurred when entering kitchen or completed
+  if (['in_kitchen', 'ready', 'served', 'completed'].includes(order.status) && !order.inventoryDeducted) {
+    const result = deductInventoryForOrder(order);
+    order.inventoryDeducted = result.deducted;
+  }
+
+  order.updatedAt = new Date().toISOString();
+
+  // Sync linked kitchen ticket
+  const ticket = tickets.find((t) => t.orderId === order.id);
+  if (ticket) {
+    if (order.status === 'pending') ticket.status = 'new';
+    else if (order.status === 'in_kitchen') ticket.status = 'preparing';
+    else if (order.status === 'ready') ticket.status = 'ready';
+    else if (order.status === 'served' || order.status === 'completed' || order.status === 'cancelled') {
+      ticket.status = 'completed';
+      ticket.items.forEach((it) => { it.completed = true; });
+    }
+    ticket.priority = order.priority;
+    ticket.updatedAt = order.updatedAt;
+  }
+
+  // Release table when completed or cancelled
+  if ((order.status === 'completed' || order.status === 'cancelled') && order.tableId) {
+    const tbl = tables.find((t) => t.id === order.tableId);
+    if (tbl && tbl.currentOrderId === order.id) {
+      tbl.currentOrderId = null;
+      tbl.status = order.status === 'completed' ? 'clearing' : 'available';
+    }
+  }
+
+  writeJson('orders.json', orders);
+  writeJson('kitchen_tickets.json', tickets);
+  writeJson('tables.json', tables);
+
+  res.json({
+    order,
+    tickets,
+    tables,
