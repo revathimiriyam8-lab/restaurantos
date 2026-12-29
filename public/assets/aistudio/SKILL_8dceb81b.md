@@ -200,3 +200,71 @@ Collection `spacing`, one mode, `FLOAT`, scope `GAP`.
 | spacing/600 | 48 |
 | spacing/700 | 64 |
 | spacing/800 | 80 |
+| spacing/900 | 96 |
+
+### Radius
+
+Collection `radius`, one mode, `FLOAT`, scope `CORNER_RADIUS`.
+
+| Token | Value |
+|---|---|
+| radius/0 | 0 |
+| radius/2 | 2 |
+| radius/4 | 4 |
+| radius/6 | 6 |
+| radius/8 | 8 |
+| radius/12 | 12 |
+| radius/16 | 16 |
+| radius/24 | 24 |
+| radius/full | 9999 |
+
+### Text styles
+
+The font is the file's one typeface (any font). Style names go in folders (`Heading / Heading 1`). Letter spacing is 0 unless the user sets it.
+
+| Folder / Style | Scale step | Size / line height | Weight |
+|---|---|---|---|
+| Heading / Heading 1 | `text-6xl` | 60 / 60 | Regular |
+| Heading / Heading 2 | `text-5xl` | 48 / 48 | Regular |
+| Heading / Heading 3 | `text-4xl` | 36 / 40 | Regular |
+| Heading / Heading 4 | `text-3xl` | 30 / 36 | Regular |
+| Heading / Heading 5 | `text-2xl` | 24 / 32 | Regular |
+| Heading / Heading 6 | `text-xl` | 20 / 28 | Regular |
+| Title / Title 1 | `text-xl` | 20 / 28 | Medium |
+| Title / Title 2 | `text-lg` | 18 / 28 | Medium |
+| Title / Title 3 | `text-base` | 16 / 24 | Medium |
+| Title / Title 4 | `text-sm` | 14 / 20 | Medium |
+| Title / Title 5 | `text-xs` | 12 / 16 | Medium |
+| Body / Body 1 | `text-base` | 16 / 24 | Semibold |
+| Body / Body 2 | `text-base` | 16 / 24 | Medium |
+| Body / Body 3 | `text-base` | 16 / 24 | Regular |
+| Body / Body 4 | `text-sm` | 14 / 20 | Semibold |
+| Body / Body 5 | `text-sm` | 14 / 20 | Medium |
+| Body / Body 6 | `text-sm` | 14 / 20 | Regular |
+| Button / Button-lg | `text-lg` | 18 / 28 | Semibold |
+| Button / Button-md | `text-base` | 16 / 24 | Semibold |
+| Button / Button-sm | `text-sm` | 14 / 20 | Semibold |
+| Button / Button-Xsm | `text-xs` | 12 / 16 | Semibold |
+| Caption / Caption 1 | `text-sm` | 14 / 20 | Medium |
+| Caption / Caption 2 | `text-sm` | 14 / 20 | Regular |
+| Caption / Caption 3 | `text-xs` | 12 / 16 | Semibold |
+| Caption / Caption 4 | `text-xs` | 12 / 16 | Medium |
+| Caption / Caption 5 | `text-xs` | 12 / 16 | Regular |
+
+Font style strings differ by family. Check them with `figma.listAvailableFontsAsync()` before loading (for example Geist uses `SemiBold`, Inter-style families use `Semi Bold`).
+
+### Color
+
+#### Layer 1: `Core Colors`
+
+One mode. Raw hex values from the brand.
+
+| Palette | Role | Shades |
+|---|---|---|
+| `Primary` | main brand hue | 00, 50, 100, 150, 200, 300, 350, 400, 450, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Secondary` | second brand hue | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Accent` | accent hue | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Grayscale` | neutrals | 00, 50, 100, 150, 200, 250, 300, 400, 450, 500, 600, 700, 750, 800, 850, 870, 900, 950, 1000 |
+| `Red` | error | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Green` | success | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Yellow` | warning | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
