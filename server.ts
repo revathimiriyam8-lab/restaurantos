@@ -511,3 +511,88 @@ app.put('/api/menu/:id', requireAuth, requireRoles(['owner', 'manager', 'kitchen
 app.delete('/api/menu/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
   const items = readJson<MenuItem[]>('menu_items.json', []).filter((i) => i.id !== req.params.id);
   writeJson('menu_items.json', items);
+  const recipes = readJson<Recipe[]>('recipes.json', []).filter((r) => r.menuItemId !== req.params.id);
+  writeJson('recipes.json', recipes);
+  res.json({ ok: true });
+});
+
+// Tables
+app.post('/api/tables', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const number = String(req.body?.number ?? '').trim();
+  const capacity = Number(req.body?.capacity ?? 2);
+  if (!number || Number.isNaN(capacity) || capacity < 1) {
+    res.status(400).json({ error: 'Table number and valid capacity are required.' });
+    return;
+  }
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  if (tables.some((t) => t.number.toLowerCase() === number.toLowerCase())) {
+    res.status(409).json({ error: 'That table number already exists.' });
+    return;
+  }
+  const created: RestaurantTable = {
+    id: makeId('tbl'),
+    number,
+    section: (req.body?.section ?? 'Main Dining') as RestaurantTable['section'],
+    capacity: Math.round(capacity),
+    status: (req.body?.status ?? 'available') as RestaurantTable['status'],
+    currentOrderId: null,
+    currentReservationId: null,
+    notes: String(req.body?.notes ?? '').trim(),
+  };
+  tables.push(created);
+  writeJson('tables.json', tables);
+  res.status(201).json(created);
+});
+
+app.put('/api/tables/:id', requireAuth, requireRoles(['owner', 'manager', 'service']), (req, res) => {
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+  const idx = tables.findIndex((t) => t.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Table not found.' }); return; }
+  const current = tables[idx];
+  const nextStatus = (req.body?.status ?? current.status) as RestaurantTable['status'];
+  tables[idx] = {
+    ...current,
+    number: String(req.body?.number ?? current.number).trim() || current.number,
+    section: (req.body?.section ?? current.section) as RestaurantTable['section'],
+    capacity: Math.max(1, Number(req.body?.capacity ?? current.capacity)),
+    status: nextStatus,
+    notes: String(req.body?.notes ?? current.notes).trim(),
+    currentOrderId: nextStatus === 'available' ? null : current.currentOrderId,
+    currentReservationId: nextStatus === 'available' ? null : current.currentReservationId,
+  };
+  writeJson('tables.json', tables);
+  res.json(tables[idx]);
+});
+
+app.delete('/api/tables/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const tables = readJson<RestaurantTable[]>('tables.json', []).filter((t) => t.id !== req.params.id);
+  writeJson('tables.json', tables);
+  res.json({ ok: true });
+});
+
+// Reservations (linked to tables)
+app.post('/api/reservations', requireAuth, requireRoles(['owner', 'manager', 'service']), (req, res) => {
+  const guestName = String(req.body?.guestName ?? '').trim();
+  const date = String(req.body?.date ?? '').trim();
+  const time = String(req.body?.time ?? '').trim();
+  const partySize = Number(req.body?.partySize ?? 2);
+  if (!guestName || !date || !time || partySize < 1) {
+    res.status(400).json({ error: 'Guest name, date, time, and party size are required.' });
+    return;
+  }
+  const tableId = req.body?.tableId ? String(req.body.tableId) : null;
+  const reservations = readJson<Reservation[]>('reservations.json', []);
+  const tables = readJson<RestaurantTable[]>('tables.json', []);
+
+  const created: Reservation = {
+    id: makeId('res'),
+    guestName,
+    guestPhone: String(req.body?.guestPhone ?? '').trim(),
+    guestEmail: String(req.body?.guestEmail ?? '').trim(),
+    date,
+    time,
+    partySize: Math.round(partySize),
+    tableId,
+    status: (req.body?.status ?? 'confirmed') as Reservation['status'],
+    notes: String(req.body?.notes ?? '').trim(),
+    createdAt: new Date().toISOString(),
