@@ -195,3 +195,69 @@ export interface Ingredient {
   unitCost: number;
   supplierId: string | null;
   lastUpdated: string;
+}
+
+export interface RecipeLine {
+  ingredientId: string;
+  quantity: number;
+}
+
+export interface Recipe {
+  id: string;
+  menuItemId: string;
+  lines: RecipeLine[];
+  yieldServings: number;
+  notes: string;
+  updatedAt: string;
+}
+
+export interface SupplierOrderItem {
+  ingredientId: string;
+  ingredientName: string;
+  quantity: number;
+  unit: string;
+  unitCost: number;
+}
+
+export interface SupplierPurchaseOrder {
+  id: string;
+  poNumber: string;
+  orderDate: string;
+  expectedDate: string;
+  status: PurchaseOrderStatus;
+  items: SupplierOrderItem[];
+  totalAmount: number;
+  receivedAt: string | null;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  contactName: string;
+  phone: string;
+  email: string;
+  category: string;
+  leadTimeDays: number;
+  paymentTerms: string;
+  address: string;
+  notes: string;
+  purchaseOrders: SupplierPurchaseOrder[];
+}
+
+export interface AttendanceRecord {
+  date: string;
+  status: AttendanceStatus;
+  clockIn: string | null;
+  clockOut: string | null;
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  jobTitle: string;
+  hourlyRate: number;
+  hireDate: string;
+  active: boolean;
