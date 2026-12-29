@@ -853,3 +853,88 @@ app.put('/api/orders/:id', requireAuth, (req: AuthedRequest, res) => {
     order,
     tickets,
     tables,
+    ingredients: readJson<Ingredient[]>('ingredients.json', []),
+  });
+});
+
+// Kitchen tickets (syncs status back to linked orders)
+app.put('/api/kitchen/:id', requireAuth, (req, res) => {
+  const tickets = readJson<KitchenTicket[]>('kitchen_tickets.json', []);
+  const orders = readJson<OrderRecord[]>('orders.json', []);
+  const idx = tickets.findIndex((t) => t.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Kitchen ticket not found.' }); return; }
+
+  const ticket = tickets[idx];
+  const now = new Date().toISOString();
+
+  if (req.body?.toggleOrderItemId) {
+    const item = ticket.items.find((i) => i.orderItemId === req.body.toggleOrderItemId);
+    if (item) {
+      item.completed = !item.completed;
+      const allDone = ticket.items.every((i) => i.completed);
+      if (allDone && ticket.status !== 'completed') {
+        ticket.status = 'ready';
+      } else if (ticket.status === 'new' && item.completed) {
+        ticket.status = 'preparing';
+      }
+    }
+  }
+
+  if (req.body?.status && ['new', 'preparing', 'ready', 'completed'].includes(req.body.status)) {
+    ticket.status = req.body.status as TicketStatus;
+    if (ticket.status === 'completed' || ticket.status === 'ready') {
+      ticket.items.forEach((i) => { i.completed = true; });
+    }
+  }
+
+  ticket.updatedAt = now;
+
+  const order = orders.find((o) => o.id === ticket.orderId);
+  if (order) {
+    if (ticket.status === 'new') order.status = 'pending';
+    else if (ticket.status === 'preparing') order.status = 'in_kitchen';
+    else if (ticket.status === 'ready') order.status = 'ready';
+    else if (ticket.status === 'completed' && order.status !== 'completed') order.status = 'served';
+
+    order.items = order.items.map((oi) => {
+      const ktItem = ticket.items.find((k) => k.orderItemId === oi.id);
+      return ktItem ? { ...oi, completed: ktItem.completed } : oi;
+    });
+    if (!order.inventoryDeducted && ['in_kitchen', 'ready', 'served'].includes(order.status)) {
+      const invRes = deductInventoryForOrder(order);
+      order.inventoryDeducted = invRes.deducted;
+    }
+    order.updatedAt = now;
+  }
+
+  writeJson('kitchen_tickets.json', tickets);
+  writeJson('orders.json', orders);
+  res.json({
+    ticket,
+    orders,
+    ingredients: readJson<Ingredient[]>('ingredients.json', []),
+  });
+});
+
+// Ingredients
+app.post('/api/ingredients', requireAuth, requireRoles(['owner', 'manager', 'kitchen']), (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  if (!name) { res.status(400).json({ error: 'Ingredient name is required.' }); return; }
+  const ingredients = readJson<Ingredient[]>('ingredients.json', []);
+  const created: Ingredient = {
+    id: makeId('ing'),
+    sku: String(req.body?.sku ?? `ING-${Math.floor(100 + Math.random() * 899)}`).trim(),
+    name,
+    category: String(req.body?.category ?? 'Pantry').trim(),
+    quantity: Math.max(0, Number(req.body?.quantity ?? 0)),
+    unit: (req.body?.unit ?? 'kg') as Ingredient['unit'],
+    reorderThreshold: Math.max(0, Number(req.body?.reorderThreshold ?? 2)),
+    unitCost: Math.max(0, Number(req.body?.unitCost ?? 0)),
+    supplierId: req.body?.supplierId ? String(req.body.supplierId) : null,
+    lastUpdated: new Date().toISOString(),
+  };
+  ingredients.push(created);
+  writeJson('ingredients.json', ingredients);
+  res.status(201).json(created);
+});
+
