@@ -1195,3 +1195,88 @@ app.post('/api/shifts', requireAuth, requireRoles(['owner', 'manager']), (req, r
   const staffId = String(req.body?.staffId ?? '').trim();
   const date = String(req.body?.date ?? '').trim();
   const startTime = String(req.body?.startTime ?? '').trim();
+  const endTime = String(req.body?.endTime ?? '').trim();
+  if (!staffId || !date || !startTime || !endTime) {
+    res.status(400).json({ error: 'Staff member, date, start time, and end time are required.' });
+    return;
+  }
+  if (endTime <= startTime) {
+    res.status(400).json({ error: 'Shift end time must be after start time.' });
+    return;
+  }
+  const shifts = readJson<ShiftRecord[]>('shifts.json', []);
+  const created: ShiftRecord = {
+    id: makeId('shf'),
+    staffId,
+    date,
+    startTime,
+    endTime,
+    station: String(req.body?.station ?? 'Dining Room').trim(),
+    notes: String(req.body?.notes ?? '').trim(),
+  };
+  shifts.push(created);
+  writeJson('shifts.json', shifts);
+  res.status(201).json(created);
+});
+
+app.delete('/api/shifts/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const shifts = readJson<ShiftRecord[]>('shifts.json', []).filter((s) => s.id !== req.params.id);
+  writeJson('shifts.json', shifts);
+  res.json({ ok: true });
+});
+
+// Expenses
+app.post('/api/expenses', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const vendor = String(req.body?.vendor ?? '').trim();
+  const amount = Number(req.body?.amount ?? 0);
+  if (!vendor || Number.isNaN(amount) || amount <= 0) {
+    res.status(400).json({ error: 'Vendor name and positive amount are required.' });
+    return;
+  }
+  const expenses = readJson<ExpenseRecord[]>('expenses.json', []);
+  const created: ExpenseRecord = {
+    id: makeId('exp'),
+    date: String(req.body?.date ?? new Date().toISOString().slice(0, 10)),
+    category: (req.body?.category ?? 'Supplies') as ExpenseRecord['category'],
+    vendor,
+    description: String(req.body?.description ?? '').trim(),
+    amount: Number(amount.toFixed(2)),
+    paymentMethod: String(req.body?.paymentMethod ?? 'Card simulated').trim(),
+    status: req.body?.status === 'pending' ? 'pending' : 'paid_simulated',
+    notes: String(req.body?.notes ?? '').trim(),
+    createdAt: new Date().toISOString(),
+  };
+  expenses.unshift(created);
+  writeJson('expenses.json', expenses);
+  res.status(201).json(created);
+});
+
+app.put('/api/expenses/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const expenses = readJson<ExpenseRecord[]>('expenses.json', []);
+  const idx = expenses.findIndex((e) => e.id === req.params.id);
+  if (idx === -1) { res.status(404).json({ error: 'Expense not found.' }); return; }
+  const curr = expenses[idx];
+  expenses[idx] = {
+    ...curr,
+    status: req.body?.status === 'pending' ? 'pending' : 'paid_simulated',
+    notes: req.body?.notes !== undefined ? String(req.body.notes).trim() : curr.notes,
+  };
+  writeJson('expenses.json', expenses);
+  res.json(expenses[idx]);
+});
+
+app.delete('/api/expenses/:id', requireAuth, requireRoles(['owner', 'manager']), (req, res) => {
+  const expenses = readJson<ExpenseRecord[]>('expenses.json', []).filter((e) => e.id !== req.params.id);
+  writeJson('expenses.json', expenses);
+  res.json({ ok: true });
+});
+
+// Backups
+app.post('/api/backups', requireAuth, requireRoles(['owner']), (_req, res) => {
+  const snapshot = createBackupSnapshot();
+  res.status(201).json({ entry: snapshot.entry, backups: listBackups() });
+});
+
+app.get('/api/backups/:filename', requireAuth, requireRoles(['owner']), (req, res) => {
+  const content = readBackupFile(String(req.params.filename));
+  if (!content) {
