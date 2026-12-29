@@ -1,0 +1,65 @@
+export type UserRole = 'owner' | 'manager' | 'kitchen' | 'service';
+
+export type TableStatus = 'available' | 'seated' | 'reserved' | 'clearing';
+export type TableSection = 'Main Dining' | 'Patio' | 'Bar' | 'Private Room';
+
+export type ReservationStatus = 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show';
+
+export type OrderType = 'dine_in' | 'takeout';
+export type OrderStatus = 'pending' | 'in_kitchen' | 'ready' | 'served' | 'completed' | 'cancelled';
+export type PaymentMethod = 'card_simulated' | 'cash_simulated' | 'split_simulated';
+export type PaymentStatus = 'unpaid' | 'paid_simulated';
+
+export type KitchenStation = 'Hot Line' | 'Cold Station' | 'Pastry' | 'Bar';
+export type TicketPriority = 'standard' | 'rush' | 'vip';
+export type TicketStatus = 'new' | 'preparing' | 'ready' | 'completed';
+
+export type PurchaseOrderStatus = 'ordered' | 'in_transit' | 'received' | 'cancelled';
+export type AttendanceStatus = 'clocked_in' | 'clocked_out' | 'scheduled' | 'absent' | 'off';
+
+export type ExpenseCategory =
+  | 'Food & Beverage'
+  | 'Labor'
+  | 'Utilities'
+  | 'Rent'
+  | 'Equipment'
+  | 'Marketing'
+  | 'Maintenance'
+  | 'Supplies';
+
+export interface UserPublic {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  phone: string;
+  createdAt: string;
+  isDemo?: boolean;
+}
+
+export interface UserRecord extends UserPublic {
+  passwordHash: string;
+  passwordSalt: string;
+}
+
+export interface BusinessHour {
+  day: string;
+  open: string;
+  close: string;
+  closed: boolean;
+}
+
+export interface RestaurantSettings {
+  id: string;
+  name: string;
+  tagline: string;
+  cuisine: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  website: string;
+  timezone: string;
+  currency: string;
+  currencySymbol: string;
+  taxRate: number;
