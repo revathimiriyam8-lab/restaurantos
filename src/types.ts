@@ -63,3 +63,69 @@ export interface RestaurantSettings {
   currency: string;
   currencySymbol: string;
   taxRate: number;
+  serviceChargeRate: number;
+  targetFoodCostPct: number;
+  receiptFooter: string;
+  serviceModes: {
+    dineIn: boolean;
+    takeout: boolean;
+    privateDining: boolean;
+  };
+  businessHours: BusinessHour[];
+  permissions: Record<UserRole, string[]>;
+  updatedAt: string;
+}
+
+export interface MenuCategory {
+  id: string;
+  name: string;
+  description: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export interface MenuItem {
+  id: string;
+  categoryId: string;
+  name: string;
+  description: string;
+  price: number;
+  station: KitchenStation;
+  prepMinutes: number;
+  dietaryTags: string[];
+  available: boolean;
+  imageUrl?: string;
+  accentTone: 'aubergine' | 'burnt' | 'olive' | 'cream';
+  createdAt: string;
+}
+
+export interface RestaurantTable {
+  id: string;
+  number: string;
+  section: TableSection;
+  capacity: number;
+  status: TableStatus;
+  currentOrderId: string | null;
+  currentReservationId: string | null;
+  notes: string;
+}
+
+export interface Reservation {
+  id: string;
+  guestName: string;
+  guestPhone: string;
+  guestEmail: string;
+  date: string;
+  time: string;
+  partySize: number;
+  tableId: string | null;
+  status: ReservationStatus;
+  notes: string;
+  createdAt: string;
+}
+
+export interface OrderItem {
+  id: string;
+  menuItemId: string;
+  name: string;
+  unitPrice: number;
