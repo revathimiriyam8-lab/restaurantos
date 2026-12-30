@@ -165,3 +165,59 @@ export function ShiftsView({
   notify: (type: 'success' | 'error', message: string) => void;
 }) {
   const sym = data.settings.currencySymbol;
+  const [modal, setModal] = useState(false);
+  const [staffId, setStaffId] = useState(data.staff[0]?.id ?? '');
+  const [date, setDate] = useState(getTodayISO());
+  const [startTime, setStartTime] = useState('15:00');
+  const [endTime, setEndTime] = useState('22:30');
+  const [station, setStation] = useState('Main Dining');
+  const [notes, setNotes] = useState('');
+
+  const staffById = useMemo(() => new Map(data.staff.map((s) => [s.id, s])), [data.staff]);
+
+  const weekDates = useMemo(() => {
+    const base = new Date();
+    return Array.from({ length: 7 }).map((_, i) => {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      return {
+        iso: d.toISOString().slice(0, 10),
+        label: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+      };
+    });
+  }, []);
+
+  const totalHours = data.shifts.reduce((sum, s) => sum + calcShiftHours(s.startTime, s.endTime), 0);
+  const estimatedLabor = data.shifts.reduce((sum, s) => {
+    const member = staffById.get(s.staffId);
+    return sum + calcShiftHours(s.startTime, s.endTime) * (member?.hourlyRate ?? 0);
+  }, 0);
+
+  async function saveShift(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const created = await apiRequest<ShiftRecord>('/api/shifts', {
+        method: 'POST',
+        body: JSON.stringify({ staffId, date, startTime, endTime, station, notes: notes.trim() }),
+      });
+      onUpdate({ shifts: [...data.shifts, created] });
+      setModal(false);
+      setNotes('');
+      notify('success', 'Shift added to planner.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to schedule shift.');
+    }
+  }
+
+  async function removeShift(id: string) {
+    try {
+      await apiRequest(`/api/shifts/${id}`, { method: 'DELETE' });
+      onUpdate({ shifts: data.shifts.filter((s) => s.id !== id) });
+      notify('success', 'Shift removed.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not delete shift.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
