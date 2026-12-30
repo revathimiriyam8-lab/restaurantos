@@ -58,3 +58,64 @@ export function DashboardView({
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">{data.settings.name} · Evening operations overview</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Service dashboard</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {allowedModules.has('orders') && (
+            <PrimaryButton variant="accent" onClick={() => onNavigate('orders')}>
+              New order
+            </PrimaryButton>
+          )}
+          {allowedModules.has('kitchen') && (
+            <PrimaryButton variant="secondary" onClick={() => onNavigate('kitchen')}>
+              Open kitchen display
+            </PrimaryButton>
+          )}
+        </div>
+      </div>
+
+      {/* Primary KPI row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Simulated settled sales</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-2">{formatCurrency(simulatedRevenue, sym)}</p>
+          <p className="caption-5 text-[#4a5038] mt-1">
+            {paidOrders.length} settled · Avg check {formatCurrency(avgCheck, sym)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Active orders</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-2">{openOrders.length}</p>
+          <p className="caption-5 text-[#8f4323] mt-1">
+            {openTickets.length} active kitchen ticket{openTickets.length === 1 ? '' : 's'}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Table occupancy</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-2">{occupancyPct}%</p>
+          <p className="caption-5 text-[#6d5b65] mt-1">
+            {occupiedTables} seated of {data.tables.length} tables
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Low stock alerts</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-2">{lowStock.length}</p>
+          <p className={`caption-5 mt-1 ${lowStock.length > 0 ? 'text-[#8c2d2d]' : 'text-[#4a5038]'}`}>
+            {lowStock.length > 0 ? 'Ingredients at or below threshold' : 'All inventory above threshold'}
+          </p>
+        </div>
+      </div>
+
+      {/* Charts / Breakdown Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="lg:col-span-7 rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6">
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="title-2 text-[#241b20]">Sales mix by menu category</h2>
+              <p className="caption-5 text-[#6d5b65]">Calculated directly from saved non cancelled orders</p>
