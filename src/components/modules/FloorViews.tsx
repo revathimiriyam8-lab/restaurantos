@@ -318,3 +318,67 @@ export function ReservationsView({
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Unable to create reservation.');
     }
+  }
+
+  async function updateReservation(id: string, patch: { status?: ReservationStatus; tableId?: string | null }) {
+    try {
+      const res = await apiRequest<{ reservation: Reservation; tables: RestaurantTable[] }>(`/api/reservations/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(patch),
+      });
+      onUpdate({
+        reservations: data.reservations.map((r) => (r.id === id ? res.reservation : r)),
+        tables: res.tables,
+      });
+      notify('success', `Updated reservation for ${res.reservation.guestName}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to update reservation.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">
+            {data.reservations.filter((r) => r.status === 'confirmed').length} confirmed bookings · {availableTables.length} tables currently open
+          </p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Reservation manager</h1>
+        </div>
+        <PrimaryButton variant="accent" onClick={() => setModal(true)}>
+          <Plus className="w-4 h-4" strokeWidth={2} />
+          New reservation
+        </PrimaryButton>
+      </div>
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#ebe3d6] overflow-x-auto max-w-full">
+          {['all', 'confirmed', 'seated', 'completed', 'cancelled'].map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 rounded-lg caption-3 whitespace-nowrap cursor-pointer ${
+                statusFilter === st ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c] hover:text-[#241b20]'
+              }`}
+            >
+              {st === 'all' ? 'All' : humanizeLabel(st)}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full md:w-72">
+          <Search className="w-4 h-4 text-[#6d5b65] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search guest or phone..." className={`${inputClass} pl-9`} />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No reservations found"
+          description="Record a new guest booking and assign it directly to an open table."
+          actionLabel="New reservation"
+          onAction={() => setModal(true)}
+        />
+      ) : (
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+          <div className="overflow-x-auto">
