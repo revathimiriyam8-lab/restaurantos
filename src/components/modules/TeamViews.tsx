@@ -109,3 +109,59 @@ export function StaffView({
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex items-center gap-3 caption-3">
                         <button type="button" onClick={() => markAttendance(m, 'clocked_in')} className="text-[#4a5038] hover:underline cursor-pointer">
+                          Clock in
+                        </button>
+                        <button type="button" onClick={() => markAttendance(m, 'clocked_out')} className="text-[#45343e] hover:underline cursor-pointer">
+                          Clock out
+                        </button>
+                        <button type="button" onClick={() => markAttendance(m, 'absent')} className="text-[#8c2d2d] hover:underline cursor-pointer">
+                          Absent
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal open={modal} title="Add staff member" onClose={() => setModal(false)}>
+        <form onSubmit={saveMember} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2"><label className={labelClass}>Full name</label><input value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} /></div>
+            <div><label className={labelClass}>Email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Phone</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} /></div>
+            <div>
+              <label className={labelClass}>Access role</label>
+              <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} className={inputClass}>
+                <option value="service">Service staff</option>
+                <option value="kitchen">Kitchen staff</option>
+                <option value="manager">Manager</option>
+                <option value="owner">Owner</option>
+              </select>
+            </div>
+            <div><label className={labelClass}>Job title</label><input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Hourly rate ({sym})</label><input type="number" step="0.5" min="0" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} required className={inputClass} /></div>
+          </div>
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setModal(false)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Save member</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function ShiftsView({
+  data,
+  onUpdate,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const sym = data.settings.currencySymbol;
