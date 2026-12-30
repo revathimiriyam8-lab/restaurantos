@@ -67,3 +67,72 @@ export function KitchenView({
             Completed ({data.kitchenTickets.filter((t) => t.status === 'completed').length})
           </button>
         </div>
+      </div>
+
+      {/* Station filters */}
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#ebe3d6] w-fit overflow-x-auto max-w-full">
+        {STATIONS.map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStation(st)}
+            className={`px-3 py-1.5 rounded-lg caption-3 whitespace-nowrap cursor-pointer ${
+              station === st ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c] hover:text-[#241b20]'
+            }`}
+          >
+            {st}
+          </button>
+        ))}
+      </div>
+
+      {tickets.length === 0 ? (
+        <EmptyState
+          title={showCompleted ? 'No completed tickets yet' : 'Pass is clear'}
+          description={showCompleted ? 'Completed kitchen tickets move here after expo marks them done.' : 'New orders placed from the floor will appear on this display immediately.'}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {tickets.map((t) => {
+            const visibleItems = station === 'All' ? t.items : t.items.filter((i) => i.station === station);
+            const doneCount = visibleItems.filter((i) => i.completed).length;
+
+            const borderTone =
+              t.priority === 'rush'
+                ? 'border-[#c46b43]'
+                : t.priority === 'vip'
+                ? 'border-[#b7c296]'
+                : 'border-[#4a3a43]';
+
+            return (
+              <article
+                key={t.id}
+                className={`rounded-2xl border-2 ${borderTone} bg-[#241b20] text-[#f8f4ee] overflow-hidden flex flex-col justify-between`}
+              >
+                <div>
+                  <div className="px-5 py-4 bg-[#2f232a] border-b border-[#4a3a43] flex items-start justify-between gap-3">
+                    <div>
+                      <p className="heading-6 tabular-nums text-[#fcfaf7]">{t.tableLabel}</p>
+                      <p className="caption-4 text-[#c8bcc2] tabular-nums mt-0.5">
+                        {t.orderNumber} · {doneCount}/{visibleItems.length} plated
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span
+                        className={`caption-3 uppercase tracking-wide ${
+                          t.priority === 'rush'
+                            ? 'text-[#f2a684]'
+                            : t.priority === 'vip'
+                            ? 'text-[#c9d3a9]'
+                            : 'text-[#dfd6da]'
+                        }`}
+                      >
+                        {t.priority === 'standard' ? humanizeLabel(t.status) : `${t.priority} · ${humanizeLabel(t.status)}`}
+                      </span>
+                      <p className="caption-5 text-[#a5929d] mt-1 inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        {formatTimeAgo(t.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 space-y-2">
