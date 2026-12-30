@@ -445,3 +445,67 @@ export function OrdersView({
         title={`Settle ${payOrder?.orderNumber ?? ''}`}
         subtitle="Simulated local payment only. No real card or bank transaction is processed."
         onClose={() => setPayOrder(null)}
+        maxWidth="max-w-md"
+      >
+        {payOrder && (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-[#f8f4ee] border border-[#e8dfd1] p-4">
+              <p className="caption-4 text-[#6d5b65]">Amount due</p>
+              <p className="heading-3 text-[#241b20] tabular-nums mt-1">{formatCurrency(payOrder.total, sym)}</p>
+              <p className="caption-5 text-[#6d5b65] mt-1">Includes tax and service charge</p>
+            </div>
+            <div>
+              <label className={labelClass}>Simulated payment method</label>
+              <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)} className={inputClass}>
+                <option value="card_simulated">Card (simulated)</option>
+                <option value="cash_simulated">Cash (simulated)</option>
+                <option value="split_simulated">Split bill (simulated)</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+              <PrimaryButton variant="secondary" onClick={() => setPayOrder(null)}>Cancel</PrimaryButton>
+              <PrimaryButton variant="primary" onClick={settleSimulatedPayment}>Record simulated payment</PrimaryButton>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Printable Receipt Modal */}
+      <Modal open={receiptOrder !== null} title="Order receipt" onClose={() => setReceiptOrder(null)} maxWidth="max-w-md">
+        {receiptOrder && (
+          <div className="space-y-4 print-surface">
+            <div className="text-center border-b border-[#e8dfd1] pb-4">
+              <p className="title-1 text-[#241b20]">{data.settings.name}</p>
+              <p className="caption-5 text-[#6d5b65]">{data.settings.address} · {data.settings.city}</p>
+              <p className="caption-4 text-[#45343e] tabular-nums mt-2">
+                {receiptOrder.orderNumber} · {receiptOrder.tableNumber ? `Table ${receiptOrder.tableNumber}` : 'Takeout'}
+              </p>
+            </div>
+            <div className="space-y-2 body-6">
+              {receiptOrder.items.map((l) => (
+                <div key={l.id} className="flex justify-between">
+                  <span>{l.quantity}× {l.name}</span>
+                  <span className="tabular-nums">{formatCurrency(l.unitPrice * l.quantity, sym)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-[#e8dfd1] pt-3 space-y-1 caption-4 text-[#53424c]">
+              <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{formatCurrency(receiptOrder.subtotal, sym)}</span></div>
+              <div className="flex justify-between"><span>Tax ({receiptOrder.taxRate}%)</span><span className="tabular-nums">{formatCurrency(receiptOrder.taxAmount, sym)}</span></div>
+              <div className="flex justify-between"><span>Service ({receiptOrder.serviceChargeRate}%)</span><span className="tabular-nums">{formatCurrency(receiptOrder.serviceChargeAmount, sym)}</span></div>
+              <div className="flex justify-between body-1 text-[#241b20] pt-1"><span>Total</span><span className="tabular-nums">{formatCurrency(receiptOrder.total, sym)}</span></div>
+            </div>
+            <p className="caption-5 text-[#6d5b65] text-center pt-2">{data.settings.receiptFooter}</p>
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1] no-print">
+              <PrimaryButton variant="secondary" onClick={() => window.print()}>
+                <Printer className="w-4 h-4" strokeWidth={1.75} />
+                Print
+              </PrimaryButton>
+              <PrimaryButton variant="primary" onClick={() => setReceiptOrder(null)}>Done</PrimaryButton>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
