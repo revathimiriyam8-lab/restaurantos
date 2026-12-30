@@ -391,3 +391,68 @@ export function ProfileSettingsView({
     try {
       const res = await apiRequest<{ entry: BackupEntry; backups: BackupEntry[] }>('/api/backups', { method: 'POST' });
       onUpdate({ backups: res.backups });
+      notify('success', `Backup snapshot created (${res.entry.filename}).`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Backup failed.');
+    }
+  }
+
+  const allModules: ModuleId[] = [
+    'dashboard', 'orders', 'kitchen', 'tables', 'reservations', 'menu', 'recipes',
+    'inventory', 'suppliers', 'staff', 'shifts', 'expenses', 'reports', 'profile', 'settings',
+  ];
+
+  if (mode === 'profile') {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">Location details, business hours, and your signed in staff profile</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Restaurant profile</h1>
+        </div>
+
+        <form onSubmit={saveUserProfile} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 space-y-4">
+          <h2 className="title-2 text-[#241b20]">Signed in account ({humanizeLabel(data.user.role)})</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label className={labelClass}>Your name</label><input value={userName} onChange={(e) => setUserName(e.target.value)} required className={inputClass} /></div>
+            <div><label className={labelClass}>Phone</label><input value={userPhone} onChange={(e) => setUserPhone(e.target.value)} className={inputClass} /></div>
+          </div>
+          <div className="flex justify-end">
+            <PrimaryButton type="submit" variant="secondary">Save my profile</PrimaryButton>
+          </div>
+        </form>
+
+        {(data.user.role === 'owner' || data.user.role === 'manager') && (
+          <form onSubmit={saveRestaurantSettings} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 space-y-5">
+            <h2 className="title-2 text-[#241b20]">Venue details & hours</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label className={labelClass}>Restaurant name</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} /></div>
+              <div><label className={labelClass}>Cuisine style</label><input value={form.cuisine} onChange={(e) => setForm({ ...form, cuisine: e.target.value })} className={inputClass} /></div>
+              <div className="sm:col-span-2"><label className={labelClass}>Tagline</label><input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} className={inputClass} /></div>
+              <div><label className={labelClass}>Address</label><input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputClass} /></div>
+              <div><label className={labelClass}>City & Postal</label><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inputClass} /></div>
+              <div><label className={labelClass}>Phone</label><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} /></div>
+              <div><label className={labelClass}>Email</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputClass} /></div>
+            </div>
+
+            <div className="flex flex-wrap gap-5 pt-2">
+              {(['dineIn', 'takeout', 'privateDining'] as const).map((k) => (
+                <label key={k} className="flex items-center gap-2 body-6 text-[#241b20] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.serviceModes[k]}
+                    onChange={(e) => setForm({ ...form, serviceModes: { ...form.serviceModes, [k]: e.target.checked } })}
+                    className="accent-[#45343e]"
+                  />
+                  {k === 'dineIn' ? 'Dine in' : k === 'takeout' ? 'Takeout' : 'Private dining'}
+                </label>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-[#e8dfd1] space-y-2">
+              <p className="title-4 text-[#241b20]">Business hours</p>
+              {form.businessHours.map((bh, idx) => (
+                <div key={bh.day} className="grid grid-cols-12 items-center gap-2 caption-2">
+                  <span className="col-span-4 sm:col-span-3 text-[#241b20]">{bh.day}</span>
+                  <input
+                    type="time"
+                    disabled={bh.closed}
