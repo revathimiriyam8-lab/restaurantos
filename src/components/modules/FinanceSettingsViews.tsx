@@ -522,3 +522,69 @@ export function ProfileSettingsView({
                 </thead>
                 <tbody className="divide-y divide-[#e8dfd1]">
                   {allModules.filter((m) => m !== 'settings').map((mod) => (
+                    <tr key={mod}>
+                      <td className="py-2 pr-4 text-[#241b20]">{humanizeLabel(mod)}</td>
+                      {(['manager', 'kitchen', 'service'] as UserRole[]).map((r) => {
+                        const checked = form.permissions[r]?.includes(mod) ?? false;
+                        return (
+                          <td key={r} className="py-2 px-3 text-center">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const list = form.permissions[r] ?? [];
+                                const next = checked ? list.filter((x) => x !== mod) : [...list, mod];
+                                setForm({ ...form, permissions: { ...form.permissions, [r]: next } });
+                              }}
+                              className="accent-[#45343e] cursor-pointer"
+                            />
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <PrimaryButton type="submit" variant="primary" disabled={saving}>{saving ? 'Saving...' : 'Save settings'}</PrimaryButton>
+        </div>
+      </form>
+
+      {isOwner && (
+        <section className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="title-2 text-[#241b20]">JSON data backups</h2>
+              <p className="caption-5 text-[#6d5b65]">Snapshots exclude user password hashes and save to data/backups/</p>
+            </div>
+            <PrimaryButton variant="accent" onClick={createBackup}>Create backup snapshot</PrimaryButton>
+          </div>
+          <div className="divide-y divide-[#e8dfd1] border-t border-[#e8dfd1]">
+            {data.backups.map((b) => (
+              <div key={b.filename} className="py-3 flex flex-wrap items-center justify-between gap-3 caption-2">
+                <div>
+                  <p className="text-[#241b20] font-medium tabular-nums">{b.filename}</p>
+                  <p className="caption-5 text-[#6d5b65]">{formatShortDate(b.createdAt)} · {(b.sizeBytes / 1024).toFixed(1)} KB</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => downloadAuthenticatedFile(`/api/backups/${b.filename}`, b.filename).catch((e) => notify('error', e.message))}
+                  className="caption-3 text-[#8f4323] hover:underline cursor-pointer"
+                >
+                  Download JSON
+                </button>
+              </div>
+            ))}
+            {data.backups.length === 0 && (
+              <p className="py-4 caption-5 text-[#6d5b65]">No backups created yet.</p>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
