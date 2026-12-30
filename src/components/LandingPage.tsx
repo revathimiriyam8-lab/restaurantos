@@ -66,3 +66,71 @@ const WORKFLOW_STEPS = [
   {
     step: '01',
     title: 'Configure rooms, menu, and recipes',
+    body: 'Add seating sections, dishes, suppliers, and ingredient yields once. Food cost percentages and gross margins calculate automatically.',
+  },
+  {
+    step: '02',
+    title: 'Run floor and kitchen service together',
+    body: 'Assign reservations to open tables, fire orders straight to the kitchen display, and check off plates while stock deducts from recipe quantities.',
+  },
+  {
+    step: '03',
+    title: 'Review shift labor and daily reports',
+    body: 'Record simulated payments to close orders into history, track expenses, export clean CSV sheets, and print end of night summaries.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Are orders and payments processed with real money?',
+    a: 'No. Every order, invoice, and payment record inside RestaurantOS is a simulated local record saved for operational workflows and training. No external payment processor is connected.',
+  },
+  {
+    q: 'Where is restaurant data stored?',
+    a: 'All operational records live in separate local JSON files for users, settings, categories, menu items, tables, reservations, orders, kitchen tickets, ingredients, recipes, suppliers, staff, shifts, and expenses.',
+  },
+  {
+    q: 'How does inventory stay in sync during service?',
+    a: 'When an order enters the kitchen, RestaurantOS reads the linked recipe for each menu item and deducts the exact ingredient amounts once. Items at or below their reorder threshold surface in inventory alerts.',
+  },
+  {
+    q: 'Do kitchen status updates change front of house orders?',
+    a: 'Yes. Advancing a ticket from New to Preparing, Ready, or Completed updates the linked order status automatically so servers know when to run plates.',
+  },
+  {
+    q: 'Can staff see different navigation options by role?',
+    a: 'Yes. Owner, Manager, Kitchen Staff, and Service Staff accounts each receive focused navigation matching their daily responsibilities. Owners can also adjust permissions in Settings.',
+  },
+  {
+    q: 'How do reservations link to tables?',
+    a: 'Any reservation can be assigned to an available table from the Reservation Manager. Assigning updates the table status to Reserved or Seated and releases it when the party finishes.',
+  },
+  {
+    q: 'Can I export reports for accounting or team briefings?',
+    a: 'Yes. Reports offer a clean printable view and one click CSV exports for Orders, Inventory, Expenses, and Menu items, plus downloadable JSON snapshots inside Settings.',
+  },
+  {
+    q: 'Is an internet connection or paid API key required?',
+    a: 'No external databases, AI services, or API keys are required for daily operation. Authentication uses salted password hashing inside the local server.',
+  },
+];
+
+function TaglineReveal() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [litCount, setLitCount] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setLitCount(TAGLINE_WORDS.length);
+      return;
+    }
+
+    let rafId = 0;
+    const updateProgress = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const start = vh * 0.88;
+      const end = vh * 0.28;
