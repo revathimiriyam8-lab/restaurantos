@@ -220,3 +220,59 @@ export function MenuStudioView({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-1 p-1 rounded-xl bg-[#ebe3d6] overflow-x-auto max-w-full">
           <button
+            type="button"
+            onClick={() => setActiveCat('all')}
+            className={`px-3 py-1.5 rounded-lg caption-3 whitespace-nowrap cursor-pointer transition-colors ${
+              activeCat === 'all' ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c] hover:text-[#241b20]'
+            }`}
+          >
+            All ({data.menuItems.length})
+          </button>
+          {data.categories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setActiveCat(c.id)}
+              className={`px-3 py-1.5 rounded-lg caption-3 whitespace-nowrap cursor-pointer transition-colors ${
+                activeCat === c.id ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c] hover:text-[#241b20]'
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <Search className="w-4 h-4 text-[#6d5b65] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search dishes or stations..."
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+      </div>
+
+      {/* Menu grid */}
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No dishes match this view"
+          description="Try clearing your search filter or add a new seasonal item to this category."
+          actionLabel={canEdit ? 'Add dish' : undefined}
+          onAction={canEdit ? openNewItem : undefined}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map((item) => {
+            const cost = recipeCostMap.get(item.id);
+            const marginPct = cost !== undefined && item.price > 0 ? ((item.price - cost) / item.price) * 100 : null;
+            const initials = item.name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+            return (
+              <article
+                key={item.id}
+                className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden flex flex-col justify-between"
+              >
+                <div className="p-5">
+                  <div className="flex items-start gap-3">
