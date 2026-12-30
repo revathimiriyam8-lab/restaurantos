@@ -61,3 +61,67 @@ export function OrdersView({
     const service = subtotal * (data.settings.serviceChargeRate / 100);
     return { subtotal, tax, service, total: subtotal + tax + service };
   }, [draftLines, menuById, data.settings]);
+
+  const list = data.orders.filter((o) => {
+    const inTab = tab === 'active'
+      ? !['completed', 'cancelled'].includes(o.status)
+      : ['completed', 'cancelled'].includes(o.status);
+    if (!inTab) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      o.orderNumber.toLowerCase().includes(q) ||
+      o.guestName.toLowerCase().includes(q) ||
+      (o.tableNumber ?? '').toLowerCase().includes(q)
+    );
+  });
+
+  function addMenuItemToDraft(menuItemId: string) {
+    setDraftLines((prev) => {
+      const idx = prev.findIndex((p) => p.menuItemId === menuItemId);
+      if (idx !== -1) {
+        return prev.map((p, i) => (i === idx ? { ...p, quantity: p.quantity + 1 } : p));
+      }
+      return [...prev, { menuItemId, quantity: 1, notes: '' }];
+    });
+  }
+
+  function adjustQty(menuItemId: string, delta: number) {
+    setDraftLines((prev) =>
+      prev
+        .map((p) => (p.menuItemId === menuItemId ? { ...p, quantity: p.quantity + delta } : p))
+        .filter((p) => p.quantity > 0)
+    );
+  }
+
+  async function submitOrder(e: React.FormEvent) {
+    e.preventDefault();
+    if (draftLines.length === 0) {
+      notify('error', 'Add at least one menu item before firing the order.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await apiRequest<{
+        order: OrderRecord;
+        ticket: KitchenTicket;
+        tables: RestaurantTable[];
+        ingredients: Ingredient[];
+        lowStockCount: number;
+      }>('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: orderType,
+          tableId: orderType === 'dine_in' ? tableId || null : null,
+          guestName: guestName.trim() || undefined,
+          priority,
+          notes: orderNotes.trim(),
+          items: draftLines,
+        }),
+      });
+      onUpdate({
+        orders: [res.order, ...data.orders],
+        kitchenTickets: [res.ticket, ...data.kitchenTickets],
+        tables: res.tables,
+        ingredients: res.ingredients,
+      });
