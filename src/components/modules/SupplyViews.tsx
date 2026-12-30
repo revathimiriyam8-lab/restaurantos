@@ -437,3 +437,76 @@ export function RecipesView({
                   )}
                 </div>
 
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="flex-1 min-w-[180px]">
+                    <label className={labelClass}>Add ingredient</label>
+                    <select value={addIngId} onChange={(e) => setAddIngId(e.target.value)} className={inputClass}>
+                      {data.ingredients.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.unit})</option>)}
+                    </select>
+                  </div>
+                  <div className="w-28">
+                    <label className={labelClass}>Qty per batch</label>
+                    <input type="number" step="0.01" min="0.005" value={addQty} onChange={(e) => setAddQty(e.target.value)} className={inputClass} />
+                  </div>
+                  <PrimaryButton
+                    variant="secondary"
+                    onClick={() => {
+                      if (!addIngId || Number(addQty) <= 0) return;
+                      setDraftLines((prev) => [...prev, { ingredientId: addIngId, quantity: Number(addQty) }]);
+                    }}
+                  >
+                    Add line
+                  </PrimaryButton>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Preparation notes</label>
+                  <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
+                </div>
+
+                <div className="flex justify-end">
+                  <PrimaryButton variant="primary" onClick={saveRecipe}>Save recipe costing</PrimaryButton>
+                </div>
+              </div>
+            </>
+          ) : (
+            <EmptyState title="No menu items yet" description="Create dishes in Menu Studio before linking recipes." />
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function SuppliersView({
+  data,
+  onUpdate,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const sym = data.settings.currencySymbol;
+  const [supModal, setSupModal] = useState(false);
+  const [poSupplier, setPoSupplier] = useState<Supplier | null>(null);
+
+  const [name, setName] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [category, setCategory] = useState('Seasonal Produce');
+  const [leadTimeDays, setLeadTimeDays] = useState('2');
+  const [paymentTerms, setPaymentTerms] = useState('Net 15');
+
+  const [poIngId, setPoIngId] = useState(data.ingredients[0]?.id ?? '');
+  const [poQty, setPoQty] = useState('10');
+
+  async function saveSupplier(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const created = await apiRequest<Supplier>('/api/suppliers', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim(), contactName: contactName.trim(), phone: phone.trim(),
+          email: email.trim(), category: category.trim(), leadTimeDays: Number(leadTimeDays),
