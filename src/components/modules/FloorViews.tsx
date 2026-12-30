@@ -382,3 +382,67 @@ export function ReservationsView({
       ) : (
         <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
           <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#e8dfd1] bg-[#f8f4ee] caption-4 text-[#6d5b65]">
+                  <th className="py-3 px-4 font-medium">Guest</th>
+                  <th className="py-3 px-4 font-medium">Date & time</th>
+                  <th className="py-3 px-4 font-medium text-right">Party</th>
+                  <th className="py-3 px-4 font-medium">Assigned table</th>
+                  <th className="py-3 px-4 font-medium">Status</th>
+                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e8dfd1] body-6">
+                {filtered.map((res) => {
+                  const assignedTbl = data.tables.find((t) => t.id === res.tableId);
+                  return (
+                    <tr key={res.id} className="hover:bg-[#f8f4ee]">
+                      <td className="py-3 px-4">
+                        <p className="body-5 text-[#241b20]">{res.guestName}</p>
+                        <p className="caption-5 text-[#6d5b65]">{res.guestPhone || res.guestEmail || 'No contact listed'}</p>
+                      </td>
+                      <td className="py-3 px-4 tabular-nums text-[#53424c]">
+                        {res.date} · {res.time}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-[#241b20]">{res.partySize}</td>
+                      <td className="py-3 px-4">
+                        {res.status === 'confirmed' || res.status === 'seated' ? (
+                          <select
+                            aria-label={`Assign table for ${res.guestName}`}
+                            value={res.tableId ?? ''}
+                            onChange={(e) => updateReservation(res.id, { tableId: e.target.value || null })}
+                            className="px-2.5 py-1.5 rounded-lg border border-[#c8bba6] bg-[#fcfaf7] caption-4 text-[#241b20]"
+                          >
+                            <option value="">Unassigned</option>
+                            {assignedTbl && !availableTables.some((t) => t.id === assignedTbl.id) && (
+                              <option value={assignedTbl.id}>{assignedTbl.number} ({assignedTbl.capacity} seats)</option>
+                            )}
+                            {availableTables.map((t) => (
+                              <option key={t.id} value={t.id}>{t.number} · {t.section} ({t.capacity})</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="caption-4 text-[#6d5b65]">{assignedTbl ? assignedTbl.number : 'None'}</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <StatusLabel
+                          tone={res.status === 'seated' || res.status === 'completed' ? 'olive' : res.status === 'cancelled' || res.status === 'no_show' ? 'danger' : 'burnt'}
+                          label={humanizeLabel(res.status)}
+                        />
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-3 caption-3">
+                          {res.status === 'confirmed' && (
+                            <button type="button" onClick={() => updateReservation(res.id, { status: 'seated' })} className="text-[#4a5038] hover:underline cursor-pointer">
+                              Seat
+                            </button>
+                          )}
+                          {res.status === 'seated' && (
+                            <button type="button" onClick={() => updateReservation(res.id, { status: 'completed' })} className="text-[#45343e] hover:underline cursor-pointer">
+                              Complete
+                            </button>
+                          )}
+                          {res.status === 'confirmed' && (
+                            <button type="button" onClick={() => updateReservation(res.id, { status: 'cancelled' })} className="text-[#8c2d2d] hover:underline cursor-pointer">
