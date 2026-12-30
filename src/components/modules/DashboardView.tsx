@@ -119,3 +119,63 @@ export function DashboardView({
             <div>
               <h2 className="title-2 text-[#241b20]">Sales mix by menu category</h2>
               <p className="caption-5 text-[#6d5b65]">Calculated directly from saved non cancelled orders</p>
+            </div>
+            {allowedModules.has('reports') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('reports')}
+                className="caption-3 text-[#8f4323] hover:text-[#45343e] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              >
+                Full report <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
+          <div className="space-y-4">
+            {catRows.map(([cat, value]) => {
+              const pct = Math.max(4, Math.round((value / maxCatVal) * 100));
+              return (
+                <div key={cat}>
+                  <div className="flex items-center justify-between caption-2 mb-1.5">
+                    <span className="text-[#241b20] font-medium">{cat}</span>
+                    <span className="text-[#53424c] tabular-nums">{formatCurrency(value, sym)}</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-[#ebe3d6] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#45343e] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="lg:col-span-5 rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 flex flex-col">
+          <h2 className="title-2 text-[#241b20]">Service pacing by hour</h2>
+          <p className="caption-5 text-[#6d5b65]">Covers and active ticket rhythm (simulated)</p>
+          <div className="flex-1 flex items-end gap-3 mt-8 min-h-[176px]">
+            {hourBuckets.map((b) => {
+              const hPct = Math.max(14, Math.round((b.value / maxBucket) * 100));
+              return (
+                <div key={b.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                  <span className="caption-5 text-[#53424c] tabular-nums">{b.value}</span>
+                  <div
+                    className="w-full rounded-t-md bg-[#c46b43] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{ height: `${hPct}%` }}
+                  />
+                  <span className="caption-5 text-[#6d5b65] tabular-nums">{b.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Live Lists */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="lg:col-span-7 rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#e8dfd1]">
+            <h2 className="title-2 text-[#241b20]">Recent order activity</h2>
+            {allowedModules.has('orders') && (
+              <button
