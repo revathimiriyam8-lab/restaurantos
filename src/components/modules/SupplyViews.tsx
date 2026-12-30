@@ -583,3 +583,77 @@ export function SuppliersView({
               </div>
               <p className="caption-2 text-[#53424c] mt-3">
                 {sup.contactName} · {sup.phone} · {sup.email}
+              </p>
+
+              <div className="mt-4 pt-4 border-t border-[#e8dfd1] space-y-2">
+                <p className="caption-3 text-[#45343e]">Purchase orders ({sup.purchaseOrders.length})</p>
+                {sup.purchaseOrders.map((po) => (
+                  <div key={po.id} className="rounded-lg bg-[#f8f4ee] border border-[#e8dfd1] p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="caption-1 text-[#241b20] tabular-nums">{po.poNumber} · {formatCurrency(po.totalAmount, sym)}</p>
+                      <p className="caption-5 text-[#6d5b65]">
+                        Expected {po.expectedDate} · {po.items.map((i) => `${i.quantity} ${i.unit} ${i.ingredientName}`).join(', ')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <StatusLabel tone={po.status === 'received' ? 'olive' : 'amber'} label={humanizeLabel(po.status)} />
+                      {po.status !== 'received' && (
+                        <button
+                          type="button"
+                          onClick={() => receivePO(sup.id, po.id)}
+                          className="caption-3 text-[#8f4323] hover:underline cursor-pointer"
+                        >
+                          Receive
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {sup.purchaseOrders.length === 0 && (
+                  <p className="caption-5 text-[#6d5b65]">No purchase orders recorded yet.</p>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <Modal open={supModal} title="Add supplier" onClose={() => setSupModal(false)}>
+        <form onSubmit={saveSupplier} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2"><label className={labelClass}>Supplier name</label><input value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} /></div>
+            <div><label className={labelClass}>Contact name</label><input value={contactName} onChange={(e) => setContactName(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Category</label><input value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Phone</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Lead time (days)</label><input type="number" min="1" value={leadTimeDays} onChange={(e) => setLeadTimeDays(e.target.value)} className={inputClass} /></div>
+            <div><label className={labelClass}>Payment terms</label><input value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} className={inputClass} /></div>
+          </div>
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setSupModal(false)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Save supplier</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={poSupplier !== null} title={`New purchase order · ${poSupplier?.name ?? ''}`} onClose={() => setPoSupplier(null)} maxWidth="max-w-md">
+        <form onSubmit={createPO} className="space-y-4">
+          <div>
+            <label className={labelClass}>Ingredient</label>
+            <select value={poIngId} onChange={(e) => setPoIngId(e.target.value)} className={inputClass}>
+              {data.ingredients.map((i) => <option key={i.id} value={i.id}>{i.name} ({formatCurrency(i.unitCost, sym)} / {i.unit})</option>)}
+            </select>
+          </div>
+          <div>
+            <label className={labelClass}>Order quantity</label>
+            <input type="number" step="0.1" min="0.1" value={poQty} onChange={(e) => setPoQty(e.target.value)} required className={inputClass} />
+          </div>
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setPoSupplier(null)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Place purchase order</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
