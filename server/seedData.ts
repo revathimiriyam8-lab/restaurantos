@@ -220,3 +220,58 @@ export function seedAllDataIfMissing(): void {
   };
 
   const ord101Items = [
+    { id: 'oi-1', menuItemId: 'item-burrata', name: 'Charred Fig & Burrata', unitPrice: 16.5, quantity: 1, station: 'Cold Station' as const, notes: 'Extra saba', completed: true },
+    { id: 'oi-2', menuItemId: 'item-duck', name: 'Seared Duck Breast', unitPrice: 36.0, quantity: 1, station: 'Hot Line' as const, notes: 'Medium rare', completed: false },
+    { id: 'oi-3', menuItemId: 'item-agnolotti', name: 'Chanterelle Agnolotti', unitPrice: 28.0, quantity: 1, station: 'Hot Line' as const, notes: '', completed: false },
+    { id: 'oi-4', menuItemId: 'item-pinot', name: 'Willamette Valley Pinot Noir', unitPrice: 17.0, quantity: 2, station: 'Bar' as const, notes: '', completed: true },
+  ];
+  const ord102Items = [
+    { id: 'oi-5', menuItemId: 'item-leeks', name: 'Ember Roasted Leeks', unitPrice: 14.0, quantity: 2, station: 'Hot Line' as const, notes: 'Share plate', completed: false },
+    { id: 'oi-6', menuItemId: 'item-halibut', name: 'Wild Pacific Halibut', unitPrice: 38.5, quantity: 2, station: 'Hot Line' as const, notes: 'No sea beans on one', completed: false },
+    { id: 'oi-7', menuItemId: 'item-cauliflower', name: 'Hearth Cauliflower Steak', unitPrice: 26.0, quantity: 1, station: 'Hot Line' as const, notes: 'Allergy: no nuts', completed: false },
+    { id: 'oi-8', menuItemId: 'item-spritz', name: 'Blood Orange Amaro Spritz', unitPrice: 14.5, quantity: 3, station: 'Bar' as const, notes: '', completed: true },
+  ];
+  const ord103Items = [
+    { id: 'oi-9', menuItemId: 'item-tagliatelle', name: 'Braised Lamb Tagliatelle', unitPrice: 29.5, quantity: 1, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-10', menuItemId: 'item-tart', name: 'Burnt Honey Custard Tart', unitPrice: 12.5, quantity: 1, station: 'Pastry' as const, notes: 'Hold until mains cleared', completed: false },
+  ];
+  const ord104Items = [
+    { id: 'oi-11', menuItemId: 'item-duck', name: 'Seared Duck Breast', unitPrice: 36.0, quantity: 2, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-12', menuItemId: 'item-burrata', name: 'Charred Fig & Burrata', unitPrice: 16.5, quantity: 1, station: 'Cold Station' as const, notes: '', completed: true },
+    { id: 'oi-13', menuItemId: 'item-pavlova', name: 'Cardamom Pear Pavlova', unitPrice: 13.5, quantity: 2, station: 'Pastry' as const, notes: '', completed: true },
+  ];
+  const ord105Items = [
+    { id: 'oi-14', menuItemId: 'item-halibut', name: 'Wild Pacific Halibut', unitPrice: 38.5, quantity: 1, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-15', menuItemId: 'item-agnolotti', name: 'Chanterelle Agnolotti', unitPrice: 28.0, quantity: 2, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-16', menuItemId: 'item-pinot', name: 'Willamette Valley Pinot Noir', unitPrice: 17.0, quantity: 2, station: 'Bar' as const, notes: '', completed: true },
+  ];
+  const ord106Items = [
+    { id: 'oi-17', menuItemId: 'item-cauliflower', name: 'Hearth Cauliflower Steak', unitPrice: 26.0, quantity: 2, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-18', menuItemId: 'item-verjus', name: 'Smoked Rosemary Verjus', unitPrice: 9.5, quantity: 2, station: 'Bar' as const, notes: '', completed: true },
+  ];
+  const ord107Items = [
+    { id: 'oi-19', menuItemId: 'item-tagliatelle', name: 'Braised Lamb Tagliatelle', unitPrice: 29.5, quantity: 2, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-20', menuItemId: 'item-leeks', name: 'Ember Roasted Leeks', unitPrice: 14.0, quantity: 1, station: 'Hot Line' as const, notes: '', completed: true },
+    { id: 'oi-21', menuItemId: 'item-tart', name: 'Burnt Honey Custard Tart', unitPrice: 12.5, quantity: 2, station: 'Pastry' as const, notes: '', completed: true },
+  ];
+
+  const orders: OrderRecord[] = [
+    { id: 'ord-101', orderNumber: 'ROS-1041', type: 'dine_in', tableId: 'tbl-1', tableNumber: 'T1', guestName: 'Walk in guest', serverName: 'Elena Morris', items: ord101Items, ...calcTotals(ord101Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'in_kitchen', priority: 'standard', paymentStatus: 'unpaid', paymentMethod: null, paidAt: null, inventoryDeducted: true, notes: 'Pace mains after starter clears', createdAt: isoMinutesAgo(18), updatedAt: isoMinutesAgo(6) },
+    { id: 'ord-102', orderNumber: 'ROS-1042', type: 'dine_in', tableId: 'tbl-2', tableNumber: 'T2', guestName: 'Nadia Benali', serverName: 'Marcus Chen', items: ord102Items, ...calcTotals(ord102Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'pending', priority: 'rush', paymentStatus: 'unpaid', paymentMethod: null, paidAt: null, inventoryDeducted: false, notes: 'Anniversary table, nut allergy on cauliflower', createdAt: isoMinutesAgo(7), updatedAt: isoMinutesAgo(4) },
+    { id: 'ord-103', orderNumber: 'ROS-1043', type: 'dine_in', tableId: 'tbl-8', tableNumber: 'B1', guestName: 'Bar seat 1', serverName: 'Elena Morris', items: ord103Items, ...calcTotals(ord103Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'ready', priority: 'vip', paymentStatus: 'unpaid', paymentMethod: null, paidAt: null, inventoryDeducted: true, notes: 'Regular guest, wine rep', createdAt: isoMinutesAgo(24), updatedAt: isoMinutesAgo(2) },
+    { id: 'ord-104', orderNumber: 'ROS-1037', type: 'dine_in', tableId: null, tableNumber: 'T3', guestName: 'Rachel Kim', serverName: 'Elena Morris', items: ord104Items, ...calcTotals(ord104Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'completed', priority: 'standard', paymentStatus: 'paid_simulated', paymentMethod: 'card_simulated', paidAt: isoMinutesAgo(85), inventoryDeducted: true, notes: '', createdAt: isoMinutesAgo(135), updatedAt: isoMinutesAgo(85) },
+    { id: 'ord-105', orderNumber: 'ROS-1038', type: 'dine_in', tableId: null, tableNumber: 'P1', guestName: 'Owen Park', serverName: 'Marcus Chen', items: ord105Items, ...calcTotals(ord105Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'completed', priority: 'standard', paymentStatus: 'paid_simulated', paymentMethod: 'split_simulated', paidAt: isoMinutesAgo(110), inventoryDeducted: true, notes: '', createdAt: isoMinutesAgo(170), updatedAt: isoMinutesAgo(110) },
+    { id: 'ord-106', orderNumber: 'ROS-1039', type: 'takeout', tableId: null, tableNumber: null, guestName: 'Sonia Delgado', serverName: 'Elena Morris', items: ord106Items, ...calcTotals(ord106Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'completed', priority: 'standard', paymentStatus: 'paid_simulated', paymentMethod: 'card_simulated', paidAt: isoMinutesAgo(145), inventoryDeducted: true, notes: 'Eco cutlery included', createdAt: isoMinutesAgo(185), updatedAt: isoMinutesAgo(145) },
+    { id: 'ord-107', orderNumber: 'ROS-1040', type: 'dine_in', tableId: null, tableNumber: 'T6', guestName: 'Mateo Alvarez', serverName: 'Marcus Chen', items: ord107Items, ...calcTotals(ord107Items), taxRate: settings.taxRate, serviceChargeRate: settings.serviceChargeRate, status: 'completed', priority: 'standard', paymentStatus: 'paid_simulated', paymentMethod: 'cash_simulated', paidAt: isoMinutesAgo(1240), inventoryDeducted: true, notes: '', createdAt: isoMinutesAgo(1310), updatedAt: isoMinutesAgo(1240) },
+  ];
+
+  const kitchenTickets: KitchenTicket[] = [
+    { id: 'kt-101', orderId: 'ord-101', orderNumber: 'ROS-1041', tableLabel: 'Table T1', type: 'dine_in', priority: 'standard', status: 'preparing', items: ord101Items.map((i) => ({ orderItemId: i.id, menuItemId: i.menuItemId, name: i.name, quantity: i.quantity, station: i.station, notes: i.notes, completed: Boolean(i.completed) })), createdAt: isoMinutesAgo(18), updatedAt: isoMinutesAgo(6) },
+    { id: 'kt-102', orderId: 'ord-102', orderNumber: 'ROS-1042', tableLabel: 'Table T2', type: 'dine_in', priority: 'rush', status: 'new', items: ord102Items.map((i) => ({ orderItemId: i.id, menuItemId: i.menuItemId, name: i.name, quantity: i.quantity, station: i.station, notes: i.notes, completed: Boolean(i.completed) })), createdAt: isoMinutesAgo(7), updatedAt: isoMinutesAgo(4) },
+    { id: 'kt-103', orderId: 'ord-103', orderNumber: 'ROS-1043', tableLabel: 'Table B1', type: 'dine_in', priority: 'vip', status: 'ready', items: ord103Items.map((i) => ({ orderItemId: i.id, menuItemId: i.menuItemId, name: i.name, quantity: i.quantity, station: i.station, notes: i.notes, completed: Boolean(i.completed) })), createdAt: isoMinutesAgo(24), updatedAt: isoMinutesAgo(2) },
+  ];
+
+  const staff: StaffMember[] = [
+    { id: 'stf-1', name: 'Clara Hendrick', email: 'clara@alderandfig.example', phone: '(503) 555-0301', role: 'owner', jobTitle: 'Proprietor & General Manager', hourlyRate: 48.0, hireDate: '2022-04-12', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '13:30', clockOut: null }] },
+    { id: 'stf-2', name: 'Julian Osei', email: 'julian@alderandfig.example', phone: '(503) 555-0308', role: 'manager', jobTitle: 'Floor Manager', hourlyRate: 32.5, hireDate: '2023-02-01', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '14:45', clockOut: null }] },
+    { id: 'stf-3', name: 'Marta Kowalczyk', email: 'marta@alderandfig.example', phone: '(503) 555-0314', role: 'kitchen', jobTitle: 'Executive Chef', hourlyRate: 42.0, hireDate: '2022-06-20', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '12:00', clockOut: null }] },
