@@ -160,3 +160,57 @@ export function AuthView({
                     onClick={() => handleDemo(r)}
                     className="text-left rounded-xl border border-[#ddd3c3] bg-[#f8f4ee] p-4 hover:border-[#a4512d] hover:bg-[#fcfaf7] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-60"
                   >
+                    <div className="flex items-center justify-between">
+                      <Icon className="w-5 h-5 text-[#45343e]" strokeWidth={1.75} />
+                      <span className="caption-5 text-[#8f4323]">Enter →</span>
+                    </div>
+                    <p className="title-3 text-[#241b20] mt-3">{title}</p>
+                    <p className="caption-4 text-[#53424c] mt-0.5">{person}</p>
+                    <p className="caption-5 text-[#6d5b65] mt-2">{detail}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <div>
+                <h2 className="heading-5 text-[#241b20]">
+                  {mode === 'register' ? 'Create staff account' : 'Sign in to RestaurantOS'}
+                </h2>
+                <p className="body-6 text-[#6d5b65] mt-1">
+                  {mode === 'register'
+                    ? 'Accounts are stored securely in local JSON storage with scrypt password hashing.'
+                    : 'Use the email and password you registered locally.'}
+                </p>
+              </div>
+
+              {mode === 'register' && (
+                <>
+                  <div>
+                    <label htmlFor="auth-name" className={labelClass}>Full name</label>
+                    <input
+                      id="auth-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Nadia Benali"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="auth-role" className={labelClass}>Role</label>
+                      <select
+                        id="auth-role"
+                        value={role}
+                        onChange={(e) => setRole(e.target.value as UserRole)}
+                        className={inputClass}
+                      >
+                        <option value="owner">Owner</option>
+                        <option value="manager">Manager</option>
+                        <option value="kitchen">Kitchen staff</option>
+                        <option value="service">Service staff</option>
+                      </select>
+                    </div>
+                    <div>
