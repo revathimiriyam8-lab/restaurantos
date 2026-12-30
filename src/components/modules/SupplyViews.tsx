@@ -217,3 +217,76 @@ export function InventoryView({
             <div>
               <label className={labelClass}>Current quantity</label>
               <input type="number" step="0.01" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Unit</label>
+              <select value={unit} onChange={(e) => setUnit(e.target.value as Ingredient['unit'])} className={inputClass}>
+                {['kg', 'g', 'L', 'ml', 'pcs', 'bunch'].map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>Reorder threshold</label>
+              <input type="number" step="0.01" min="0" value={threshold} onChange={(e) => setThreshold(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Unit cost ({sym})</label>
+              <input type="number" step="0.01" min="0" value={unitCost} onChange={(e) => setUnitCost(e.target.value)} required className={inputClass} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Primary supplier</label>
+              <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className={inputClass}>
+                <option value="">None</option>
+                {data.suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setModal(null)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Save ingredient</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function RecipesView({
+  data,
+  onUpdate,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const sym = data.settings.currencySymbol;
+  const targetPct = data.settings.targetFoodCostPct || 29;
+  const [selectedItemId, setSelectedItemId] = useState(data.menuItems[0]?.id ?? '');
+
+  const ingById = useMemo(() => new Map(data.ingredients.map((i) => [i.id, i])), [data.ingredients]);
+  const recipeByItem = useMemo(() => new Map(data.recipes.map((r) => [r.menuItemId, r])), [data.recipes]);
+
+  const currentItem = data.menuItems.find((m) => m.id === selectedItemId);
+  const existingRecipe = recipeByItem.get(selectedItemId);
+
+  const [draftLines, setDraftLines] = useState<RecipeLine[]>(existingRecipe?.lines ?? []);
+  const [yieldServings, setYieldServings] = useState(existingRecipe?.yieldServings ?? 1);
+  const [notes, setNotes] = useState(existingRecipe?.notes ?? '');
+  const [addIngId, setAddIngId] = useState(data.ingredients[0]?.id ?? '');
+  const [addQty, setAddQty] = useState('0.2');
+
+  function selectDish(id: string) {
+    setSelectedItemId(id);
+    const rec = recipeByItem.get(id);
+    setDraftLines(rec?.lines ? [...rec.lines] : []);
+    setYieldServings(rec?.yieldServings ?? 1);
+    setNotes(rec?.notes ?? '');
+  }
+
+  const plateCost = draftLines.reduce((sum, l) => {
+    const ing = ingById.get(l.ingredientId);
+    return sum + (ing ? ing.unitCost * l.quantity : 0);
+  }, 0) / Math.max(1, yieldServings);
+
+  const menuPrice = currentItem?.price ?? 0;
+  const foodCostPct = menuPrice > 0 ? (plateCost / menuPrice) * 100 : 0;
