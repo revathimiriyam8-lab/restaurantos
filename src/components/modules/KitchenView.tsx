@@ -136,3 +136,73 @@ export function KitchenView({
                   </div>
 
                   <div className="p-4 space-y-2">
+                    {visibleItems.map((item) => (
+                      <button
+                        key={item.orderItemId}
+                        type="button"
+                        onClick={() => updateTicket(t.id, { toggleOrderItemId: item.orderItemId })}
+                        className={`w-full text-left rounded-xl px-3.5 py-3 border transition-colors cursor-pointer flex items-start gap-3 ${
+                          item.completed
+                            ? 'bg-[#2f232a]/60 border-[#3a2b34] opacity-65'
+                            : 'bg-[#2f232a] border-[#4a3a43] hover:border-[#c46b43]'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                            item.completed ? 'bg-[#7f8566] border-[#7f8566] text-[#181216]' : 'border-[#7c6472]'
+                          }`}
+                        >
+                          {item.completed && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className={`body-2 ${item.completed ? 'line-through text-[#a5929d]' : 'text-[#fcfaf7]'}`}>
+                            <span className="tabular-nums font-bold mr-1.5">{item.quantity}×</span>
+                            {item.name}
+                          </p>
+                          <p className="caption-5 text-[#b5a4ad] mt-0.5">
+                            {item.station}
+                            {item.notes ? ` · ${item.notes}` : ''}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {t.status !== 'completed' && (
+                  <div className="p-4 pt-2 grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateTicket(t.id, { status: 'preparing' })}
+                      className={`py-2.5 px-2 rounded-lg button-xsm cursor-pointer transition-colors ${
+                        t.status === 'preparing' ? 'bg-[#a4512d] text-[#fcfaf7]' : 'bg-[#3a2b34] text-[#dfd6da] hover:bg-[#4a3a43]'
+                      }`}
+                    >
+                      Preparing
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateTicket(t.id, { status: 'ready' })}
+                      className={`py-2.5 px-2 rounded-lg button-xsm cursor-pointer transition-colors ${
+                        t.status === 'ready' ? 'bg-[#5c6247] text-[#fcfaf7]' : 'bg-[#3a2b34] text-[#dfd6da] hover:bg-[#4a3a43]'
+                      }`}
+                    >
+                      Ready
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateTicket(t.id, { status: 'completed' })}
+                      className="py-2.5 px-2 rounded-lg button-xsm bg-[#fcfaf7] text-[#241b20] hover:bg-[#ebe3d6] cursor-pointer transition-colors"
+                    >
+                      Bump
+                    </button>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
