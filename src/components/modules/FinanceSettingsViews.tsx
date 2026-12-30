@@ -325,3 +325,69 @@ export function ReportsView({
               {expRows.map(([cat, val]) => (
                 <tr key={cat}>
                   <td className="py-2.5 px-4 text-[#241b20]">{cat}</td>
+                  <td className="py-2.5 px-4 text-right tabular-nums text-[#53424c]">
+                    {totalExpenses > 0 ? `${((val / totalExpenses) * 100).toFixed(1)}%` : '0%'}
+                  </td>
+                  <td className="py-2.5 px-4 text-right tabular-nums text-[#241b20] font-medium">{formatCurrency(val, sym)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function ProfileSettingsView({
+  mode,
+  data,
+  onUpdate,
+  notify,
+}: {
+  mode: 'profile' | 'settings';
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const isOwner = data.user.role === 'owner';
+  const [form, setForm] = useState<RestaurantSettings>(data.settings);
+  const [userName, setUserName] = useState(data.user.name);
+  const [userPhone, setUserPhone] = useState(data.user.phone);
+  const [saving, setSaving] = useState(false);
+
+  async function saveRestaurantSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const updated = await apiRequest<RestaurantSettings>('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify(form),
+      });
+      onUpdate({ settings: updated });
+      notify('success', 'Saved restaurant configuration.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to save settings.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveUserProfile(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await apiRequest<{ user: UserPublic }>('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ name: userName.trim(), phone: userPhone.trim() }),
+      });
+      onUpdate({ user: res.user });
+      notify('success', 'Updated your profile.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to update profile.');
+    }
+  }
+
+  async function createBackup() {
+    try {
+      const res = await apiRequest<{ entry: BackupEntry; backups: BackupEntry[] }>('/api/backups', { method: 'POST' });
+      onUpdate({ backups: res.backups });
