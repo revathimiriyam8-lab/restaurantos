@@ -96,3 +96,52 @@ export function ToastBanner({
       )}
       <span className="body-6">{toast.message}</span>
       <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Dismiss notification"
+        className="ml-2 opacity-75 hover:opacity-100 cursor-pointer"
+      >
+        <X className="w-4 h-4" strokeWidth={1.75} />
+      </button>
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] px-6 py-12 text-center">
+      <h3 className="title-2 text-[#241b20]">{title}</h3>
+      <p className="body-6 text-[#6d5b65] max-w-md mx-auto mt-2">{description}</p>
+      {actionLabel && onAction && (
+        <button
+          type="button"
+          onClick={onAction}
+          className="mt-5 px-4 py-2 rounded-lg bg-[#45343e] text-[#fcfaf7] button-sm hover:bg-[#35272f] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+        >
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function SkeletonTable({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden" aria-busy="true">
+      <div className="h-11 bg-[#ebe3d6]" />
+      <div className="divide-y divide-[#e8dfd1]">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="h-12 px-4 flex items-center gap-4 animate-pulse">
+            <div className="h-3.5 w-24 rounded bg-[#e8dfd1]" />
+            <div className="h-3.5 w-44 rounded bg-[#e8dfd1]" />
+            <div className="h-3.5 w-20 rounded bg-[#e8dfd1] ml-auto" />
