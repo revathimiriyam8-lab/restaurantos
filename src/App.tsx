@@ -41,3 +41,47 @@ export default function App() {
 
   const handleLogout = useCallback(async () => {
     try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // session already invalid
+    }
+    setAuthToken(null);
+    setWorkspace(null);
+    setScreen({ view: 'landing' });
+    notify('success', 'Signed out cleanly.');
+  }, [notify]);
+
+  return (
+    <>
+      {screen.view === 'landing' && (
+        <LandingPage onEnterAuth={(mode) => setScreen({ view: 'auth', mode })} />
+      )}
+
+      {screen.view === 'auth' && (
+        <AuthView
+          initialMode={screen.mode}
+          onBack={() => setScreen({ view: 'landing' })}
+          onAuthenticated={handleAuthenticated}
+        />
+      )}
+
+      {screen.view === 'loading' && (
+        <div className="min-h-screen bg-[#f3ede3] p-8 max-w-5xl mx-auto flex flex-col justify-center gap-4">
+          <p className="title-2 text-[#45343e]">Opening RestaurantOS workspace...</p>
+          <SkeletonTable rows={6} />
+        </div>
+      )}
+
+      {screen.view === 'workspace' && workspace && (
+        <WorkspaceShell
+          data={workspace}
+          onUpdate={handleUpdate}
+          onLogout={handleLogout}
+          notify={notify}
+        />
+      )}
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+    </>
+  );
+}
