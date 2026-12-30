@@ -194,3 +194,69 @@ export function ExpensesView({
             <PrimaryButton type="submit" variant="primary">Save expense</PrimaryButton>
           </div>
         </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function ReportsView({
+  data,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const sym = data.settings.currencySymbol;
+  const nonCancelled = data.orders.filter((o) => o.status !== 'cancelled');
+  const settled = data.orders.filter((o) => o.paymentStatus === 'paid_simulated');
+  const grossSales = nonCancelled.reduce((s, o) => s + o.subtotal, 0);
+  const taxCollected = nonCancelled.reduce((s, o) => s + o.taxAmount, 0);
+  const serviceCollected = nonCancelled.reduce((s, o) => s + o.serviceChargeAmount, 0);
+  const totalRevenue = settled.reduce((s, o) => s + o.total, 0);
+  const totalExpenses = data.expenses.reduce((s, e) => s + e.amount, 0);
+  const invValuation = data.ingredients.reduce((s, i) => s + i.quantity * i.unitCost, 0);
+
+  const staffById = new Map(data.staff.map((m) => [m.id, m]));
+  const scheduledLabor = data.shifts.reduce((s, sh) => {
+    const m = staffById.get(sh.staffId);
+    return s + calcShiftHours(sh.startTime, sh.endTime) * (m?.hourlyRate ?? 0);
+  }, 0);
+
+  // Popular dishes
+  const dishCounts = new Map<string, { name: string; qty: number; rev: number }>();
+  for (const ord of nonCancelled) {
+    for (const line of ord.items) {
+      const prev = dishCounts.get(line.menuItemId) ?? { name: line.name, qty: 0, rev: 0 };
+      prev.qty += line.quantity;
+      prev.rev += line.unitPrice * line.quantity;
+      dishCounts.set(line.menuItemId, prev);
+    }
+  }
+  const topDishes = Array.from(dishCounts.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
+
+  // Expense by category
+  const expByCat = new Map<string, number>();
+  for (const exp of data.expenses) {
+    expByCat.set(exp.category, (expByCat.get(exp.category) ?? 0) + exp.amount);
+  }
+  const expRows = Array.from(expByCat.entries()).sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="space-y-6 print-surface">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">Calculated live from local JSON records · Simulated sales & payments only</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Reports & analytics</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 no-print">
+          <PrimaryButton variant="secondary" onClick={() => downloadAuthenticatedFile('/api/export/orders', 'restaurantos-orders.csv').catch((e) => notify('error', e.message))}>
+            <Download className="w-4 h-4" strokeWidth={1.75} /> Orders CSV
+          </PrimaryButton>
+          <PrimaryButton variant="secondary" onClick={() => downloadAuthenticatedFile('/api/export/inventory', 'restaurantos-inventory.csv').catch((e) => notify('error', e.message))}>
+            <Download className="w-4 h-4" strokeWidth={1.75} /> Inventory CSV
+          </PrimaryButton>
+          <PrimaryButton variant="primary" onClick={() => window.print()}>
+            <Printer className="w-4 h-4" strokeWidth={1.75} /> Print report
+          </PrimaryButton>
+        </div>
+      </div>
