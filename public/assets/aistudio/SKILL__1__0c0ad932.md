@@ -117,3 +117,63 @@ Note: the copy rules in B1 still apply. No hyphens inside sentences, no orphaned
 
 Work section by section, in this order:
 
+1. Hero
+2. Benefits
+3. How it works
+4. Proof
+5. FAQ
+6. Final CTA
+
+Never rebuild the whole page on each iteration. Section by section keeps control and keeps diffs reviewable.
+
+## A7. SEO and AEO
+
+**Do not index** ad only campaign pages or highly time bound offers. Use `noindex` or keep them behind a non indexed path.
+
+**Do index** evergreen offers and pages where search intent matches the promise. Add a clear title and meta description, internal links from the homepage and feature pages, and the FAQ in plain question and answer form for AEO. Add FAQ schema if appropriate.
+
+## A8. Pitfalls
+
+- Too many CTAs above the fold
+- Vague value prop: "streamline", "optimize"
+- A large feature list with no outcomes
+- Proof buried at the bottom
+- Mobile layout that breaks readability
+- No clear next step
+
+---
+
+# PART B — Visual system
+
+Every visual value must resolve through these rules instead of being invented ad hoc.
+
+## B1. Typography
+
+### Fonts
+
+**Use:** Geist, Manrope, Geist Mono, Poppins.
+
+**Never use:** Inter, Roboto, Arial, Open Sans, Helvetica.
+
+**Never use italic fonts** anywhere in the interface.
+
+**One typeface per site.** Do not pair two fonts unless the prompt explicitly asks for it. Geist Mono is allowed alongside a primary font only for code, data, or numeric UI where a monospace is functionally required.
+
+**Never use ultra bold weights** (900 / black). Cap at semibold or bold.
+
+### Copy rules
+
+**No hyphens in text.** Do not use `-` inside body copy, headings, or labels. Rewrite the phrase instead.
+
+**No orphaned words.** A single word must never sit alone on the last line. Apply `text-wrap: balance` for headings and `text-wrap: pretty` for body copy.
+
+### Type scale
+
+Always resolve font sizes to Tailwind's default type scale. Never leave arbitrary values in place, including `text-[19px]`, `font-size: 22px`, or `1.4rem`.
+
+If an existing size does not land exactly on a step, snap it to the **closest step below**, taking both the size and its paired line height.
+
+| Class | Size | Line height |
+|---|---|---|
+| `text-xs` | 12px (0.75rem) | 16px |
+| `text-sm` | 14px (0.875rem) | 20px |
