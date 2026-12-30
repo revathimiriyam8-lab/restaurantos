@@ -189,3 +189,67 @@ export function OrdersView({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">Simulated local orders and payment records · Auto linked to kitchen tickets & inventory</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Order management</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <PrimaryButton
+            variant="secondary"
+            onClick={() => downloadAuthenticatedFile('/api/export/orders', 'restaurantos-orders.csv').catch((e) => notify('error', e.message))}
+          >
+            <Download className="w-4 h-4" strokeWidth={1.75} />
+            Export CSV
+          </PrimaryButton>
+          <PrimaryButton variant="accent" onClick={() => setCreateOpen(true)}>
+            <Plus className="w-4 h-4" strokeWidth={2} />
+            Create order
+          </PrimaryButton>
+        </div>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#ebe3d6] w-fit">
+          <button
+            type="button"
+            onClick={() => setTab('active')}
+            className={`px-3 py-1.5 rounded-lg caption-3 cursor-pointer ${
+              tab === 'active' ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c]'
+            }`}
+          >
+            Active service ({data.orders.filter((o) => !['completed', 'cancelled'].includes(o.status)).length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('history')}
+            className={`px-3 py-1.5 rounded-lg caption-3 cursor-pointer ${
+              tab === 'history' ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs' : 'text-[#53424c]'
+            }`}
+          >
+            Order history ({data.orders.filter((o) => ['completed', 'cancelled'].includes(o.status)).length})
+          </button>
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-[#6d5b65] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order #, table, guest..." className={`${inputClass} pl-9`} />
+        </div>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState
+          title={tab === 'active' ? 'No open orders right now' : 'No completed orders yet'}
+          description={tab === 'active' ? 'Create a dine in or takeout order to send a live ticket to the kitchen display.' : 'Completed and settled orders will appear here automatically.'}
+          actionLabel={tab === 'active' ? 'Create order' : undefined}
+          onAction={tab === 'active' ? () => setCreateOpen(true) : undefined}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {list.map((ord) => (
+            <article key={ord.id} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden flex flex-col justify-between">
+              <div className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="title-2 text-[#241b20] tabular-nums">
+                      {ord.orderNumber} · {ord.tableNumber ? `Table ${ord.tableNumber}` : 'Takeout'}
+                    </h2>
