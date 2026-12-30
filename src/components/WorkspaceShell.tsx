@@ -151,3 +151,54 @@ export function WorkspaceShell({
                       <span className="flex items-center gap-2.5 truncate">
                         <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                         <span className="truncate">{label}</span>
+                      </span>
+                      {count > 0 && (
+                        <span className={`caption-5 tabular-nums ${id === 'inventory' ? 'text-[#f2a684]' : 'text-[#c9d3a9]'}`}>
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-[#3a2b34]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="body-5 text-[#fcfaf7] truncate">{data.user.name}</p>
+            <p className="caption-5 text-[#c8bcc2]">
+              {humanizeLabel(data.user.role)}{data.user.isDemo ? ' · Demo' : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-2 rounded-lg text-[#dfd6da] hover:bg-[#3a2b34] hover:text-[#fcfaf7] transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#f3ede3]">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen no-print">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex no-print">
+          <div className="w-64 max-w-[82vw] h-full shadow-xl">{sidebarContent}</div>
+          <div className="flex-1 bg-[#181216]/60" onClick={() => setSidebarOpen(false)} />
+        </div>
+      )}
