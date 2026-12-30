@@ -260,3 +260,68 @@ export function ReportsView({
           </PrimaryButton>
         </div>
       </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Settled sales (sim)</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-1">{formatCurrency(totalRevenue, sym)}</p>
+          <p className="caption-5 text-[#6d5b65] mt-1">{settled.length} paid orders</p>
+        </div>
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Gross food & drink</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-1">{formatCurrency(grossSales, sym)}</p>
+          <p className="caption-5 text-[#6d5b65] mt-1">Tax {formatCurrency(taxCollected, sym)} · Svc {formatCurrency(serviceCollected, sym)}</p>
+        </div>
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Recorded expenses</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-1">{formatCurrency(totalExpenses, sym)}</p>
+          <p className="caption-5 text-[#6d5b65] mt-1">Scheduled labor {formatCurrency(scheduledLabor, sym)}</p>
+        </div>
+        <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-5">
+          <p className="caption-4 text-[#6d5b65]">Inventory value on hand</p>
+          <p className="heading-4 text-[#241b20] tabular-nums mt-1">{formatCurrency(invValuation, sym)}</p>
+          <p className="caption-5 text-[#8f4323] mt-1">{data.ingredients.filter((i) => i.quantity <= i.reorderThreshold).length} items low stock</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#e8dfd1] bg-[#f8f4ee]">
+            <h2 className="title-2 text-[#241b20]">Popular menu items</h2>
+          </div>
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#e8dfd1] caption-4 text-[#6d5b65]">
+                <th className="py-2.5 px-4 font-medium">Dish</th>
+                <th className="py-2.5 px-4 font-medium text-right">Units sold</th>
+                <th className="py-2.5 px-4 font-medium text-right">Gross sales</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e8dfd1] body-6">
+              {topDishes.map((d) => (
+                <tr key={d.name}>
+                  <td className="py-2.5 px-4 text-[#241b20]">{d.name}</td>
+                  <td className="py-2.5 px-4 text-right tabular-nums text-[#53424c]">{d.qty}</td>
+                  <td className="py-2.5 px-4 text-right tabular-nums text-[#241b20] font-medium">{formatCurrency(d.rev, sym)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#e8dfd1] bg-[#f8f4ee]">
+            <h2 className="title-2 text-[#241b20]">Expense summary by category</h2>
+          </div>
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#e8dfd1] caption-4 text-[#6d5b65]">
+                <th className="py-2.5 px-4 font-medium">Category</th>
+                <th className="py-2.5 px-4 font-medium text-right">Share</th>
+                <th className="py-2.5 px-4 font-medium text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e8dfd1] body-6">
+              {expRows.map(([cat, val]) => (
+                <tr key={cat}>
+                  <td className="py-2.5 px-4 text-[#241b20]">{cat}</td>
