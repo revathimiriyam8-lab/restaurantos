@@ -474,3 +474,71 @@ export function LandingPage({
           <RevealBlock>
             <div className="max-w-xl mb-10">
               <h2 className="heading-3 text-[#241b20]">Complete operations in three calm chapters</h2>
+              <p className="body-3 text-[#53424c] mt-3">
+                Built as one connected application where every form, filter, export, and status transition reads from the same live local records.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {MODULE_GROUPS.map((group) => (
+                <div key={group.title} className="rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 flex flex-col">
+                  <span className="caption-3 text-[#8f4323] tabular-nums">{group.number}</span>
+                  <h3 className="heading-6 text-[#241b20] mt-2">{group.title}</h3>
+                  <p className="body-6 text-[#53424c] mt-2">{group.description}</p>
+                  <ul className="mt-6 pt-5 border-t border-[#e8dfd1] space-y-2.5 flex-1">
+                    {group.modules.map((mod) => (
+                      <li key={mod} className="body-5 text-[#45343e] flex items-center justify-between">
+                        <span>{mod}</span>
+                        <span className="text-[#a5929d]" aria-hidden="true">→</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* How it works */}
+        <section id="workflow" className="py-16 px-6 max-w-6xl mx-auto">
+          <RevealBlock>
+            <div className="rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] p-8 md:p-10">
+              <h2 className="heading-3 text-[#241b20] max-w-lg">How a service evening moves through RestaurantOS</h2>
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-[#e8dfd1]">
+                {WORKFLOW_STEPS.map((item, idx) => (
+                  <div key={item.step} className={idx > 0 ? 'pt-6 md:pt-0 md:pl-8' : ''}>
+                    <span className="heading-4 text-[#c46b43] tabular-nums">{item.step}</span>
+                    <h3 className="title-1 text-[#241b20] mt-3">{item.title}</h3>
+                    <p className="body-6 text-[#53424c] mt-2">{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="py-16 px-6 max-w-4xl mx-auto">
+          <RevealBlock>
+            <h2 className="heading-3 text-[#241b20] mb-8">Frequently asked questions</h2>
+            <div className="divide-y divide-[#ddd3c3] border-y border-[#ddd3c3]">
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full py-5 flex items-center justify-between gap-6 text-left cursor-pointer"
+                    >
+                      <span className="title-3 text-[#241b20]">{item.q}</span>
+                      <ChevronDown
+                        className={`w-5 h-5 shrink-0 text-[#6d5b65] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? 'rotate-180 text-[#a4512d]' : ''
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="body-6 text-[#53424c] pb-5 max-w-2xl">{item.a}</p>
+                    )}
