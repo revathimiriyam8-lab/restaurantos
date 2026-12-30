@@ -125,3 +125,67 @@ export function OrdersView({
         tables: res.tables,
         ingredients: res.ingredients,
       });
+      setDraftLines([]);
+      setGuestName('');
+      setOrderNotes('');
+      setTableId('');
+      setCreateOpen(false);
+      onClearInitialTable();
+      notify('success', `Order ${res.order.orderNumber} sent to kitchen. Recipe stock updated (${res.lowStockCount} low stock).`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to place order.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function updateOrderStatus(order: OrderRecord, status: OrderStatus) {
+    try {
+      const res = await apiRequest<{
+        order: OrderRecord;
+        tickets: KitchenTicket[];
+        tables: RestaurantTable[];
+        ingredients: Ingredient[];
+      }>(`/api/orders/${order.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      });
+      onUpdate({
+        orders: data.orders.map((o) => (o.id === res.order.id ? res.order : o)),
+        kitchenTickets: res.tickets,
+        tables: res.tables,
+        ingredients: res.ingredients,
+      });
+      notify('success', `${order.orderNumber} updated to ${humanizeLabel(status)}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not update order.');
+    }
+  }
+
+  async function settleSimulatedPayment() {
+    if (!payOrder) return;
+    try {
+      const res = await apiRequest<{
+        order: OrderRecord;
+        tickets: KitchenTicket[];
+        tables: RestaurantTable[];
+        ingredients: Ingredient[];
+      }>(`/api/orders/${payOrder.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ recordPayment: true, paymentMethod }),
+      });
+      onUpdate({
+        orders: data.orders.map((o) => (o.id === res.order.id ? res.order : o)),
+        kitchenTickets: res.tickets,
+        tables: res.tables,
+        ingredients: res.ingredients,
+      });
+      notify('success', `Recorded simulated payment for ${payOrder.orderNumber}. Moved to history.`);
+      setPayOrder(null);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not record payment.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
