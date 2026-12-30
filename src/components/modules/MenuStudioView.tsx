@@ -331,3 +331,59 @@ export function MenuStudioView({
                       </button>
                     )}
                   </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Dish Modal */}
+      <Modal
+        open={itemModal !== null}
+        title={itemModal === 'new' ? 'Add menu item' : 'Edit menu item'}
+        subtitle="Changes immediately reflect across orders, kitchen station routing, and recipe costing."
+        onClose={() => setItemModal(null)}
+      >
+        <form onSubmit={saveItem} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Dish name</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} placeholder="Wood Fired Branzino" />
+            </div>
+            <div>
+              <label className={labelClass}>Category</label>
+              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+                {data.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>Price ({sym})</label>
+              <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Kitchen station</label>
+              <select value={station} onChange={(e) => setStation(e.target.value as KitchenStation)} className={inputClass}>
+                {STATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>Prep time (minutes)</label>
+              <input type="number" min="1" value={prepMinutes} onChange={(e) => setPrepMinutes(e.target.value)} className={inputClass} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Description</label>
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Dietary notes (comma separated)</label>
+              <input value={dietaryText} onChange={(e) => setDietaryText(e.target.value)} placeholder="Vegetarian, Gluten Free" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Card tone</label>
+              <select value={accentTone} onChange={(e) => setAccentTone(e.target.value as MenuItem['accentTone'])} className={inputClass}>
+                <option value="aubergine">Dark Aubergine</option>
+                <option value="burnt">Burnt Orange</option>
+                <option value="olive">Olive</option>
+                <option value="cream">Warm Cream</option>
+              </select>
