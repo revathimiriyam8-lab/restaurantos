@@ -109,3 +109,58 @@ export function MenuStudioView({
       notify('error', 'Menu item name is required.');
       return;
     }
+    setSaving(true);
+    try {
+      const payload = {
+        name: name.trim(),
+        categoryId,
+        description: description.trim(),
+        price: Number(price),
+        station,
+        prepMinutes: Number(prepMinutes),
+        dietaryTags: dietaryText.split(',').map((t) => t.trim()).filter(Boolean),
+        imageUrl: imageUrl.trim(),
+        accentTone,
+        available,
+      };
+      if (itemModal === 'new') {
+        const created = await apiRequest<MenuItem>('/api/menu', { method: 'POST', body: JSON.stringify(payload) });
+        onUpdate({ menuItems: [...data.menuItems, created] });
+        notify('success', `Added ${created.name} to the menu.`);
+      } else if (itemModal) {
+        const updated = await apiRequest<MenuItem>(`/api/menu/${itemModal.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        onUpdate({ menuItems: data.menuItems.map((m) => (m.id === updated.id ? updated : m)) });
+        notify('success', `Saved changes to ${updated.name}.`);
+      }
+      setItemModal(null);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to save menu item.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleAvailability(item: MenuItem) {
+    try {
+      const updated = await apiRequest<MenuItem>(`/api/menu/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ available: !item.available }),
+      });
+      onUpdate({ menuItems: data.menuItems.map((m) => (m.id === updated.id ? updated : m)) });
+      notify('success', `${updated.name} marked ${updated.available ? 'available' : 'unavailable (86d)'}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not update availability.');
+    }
+  }
+
+  async function deleteItem(item: MenuItem) {
+    try {
+      await apiRequest(`/api/menu/${item.id}`, { method: 'DELETE' });
+      onUpdate({
+        menuItems: data.menuItems.filter((m) => m.id !== item.id),
+        recipes: data.recipes.filter((r) => r.menuItemId !== item.id),
+      });
+      notify('success', `Removed ${item.name} from the menu.`);
+      setItemModal(null);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not remove menu item.');
