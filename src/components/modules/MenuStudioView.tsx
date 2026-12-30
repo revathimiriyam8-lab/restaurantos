@@ -53,3 +53,59 @@ export function MenuStudioView({
       const total = r.lines.reduce((sum, l) => {
         const ing = ingMap.get(l.ingredientId);
         return sum + (ing ? ing.unitCost * l.quantity : 0);
+      }, 0);
+      costMap.set(r.menuItemId, total / Math.max(1, r.yieldServings));
+    }
+    return costMap;
+  }, [data.ingredients, data.recipes]);
+
+  const catNameMap = useMemo(
+    () => new Map(data.categories.map((c) => [c.id, c.name])),
+    [data.categories]
+  );
+
+  const filtered = data.menuItems.filter((item) => {
+    if (activeCat !== 'all' && item.categoryId !== activeCat) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      item.name.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.station.toLowerCase().includes(q)
+    );
+  });
+
+  function openNewItem() {
+    setName('');
+    setCategoryId(activeCat !== 'all' ? activeCat : data.categories[0]?.id ?? '');
+    setDescription('');
+    setPrice('18.00');
+    setStation('Hot Line');
+    setPrepMinutes('14');
+    setDietaryText('');
+    setImageUrl('');
+    setAccentTone('aubergine');
+    setAvailable(true);
+    setItemModal('new');
+  }
+
+  function openEditItem(item: MenuItem) {
+    setName(item.name);
+    setCategoryId(item.categoryId);
+    setDescription(item.description);
+    setPrice(item.price.toFixed(2));
+    setStation(item.station);
+    setPrepMinutes(String(item.prepMinutes));
+    setDietaryText(item.dietaryTags.join(', '));
+    setImageUrl(item.imageUrl ?? '');
+    setAccentTone(item.accentTone);
+    setAvailable(item.available);
+    setItemModal(item);
+  }
+
+  async function saveItem(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) {
+      notify('error', 'Menu item name is required.');
+      return;
+    }
