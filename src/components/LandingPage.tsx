@@ -338,3 +338,71 @@ export function LandingPage({
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#e8dfd1]">
+              <div className="p-6">
+                <p className="caption-4 text-[#6d5b65]">Simulated settled sales</p>
+                <p className="heading-4 text-[#241b20] tabular-nums mt-2">
+                  {preview ? formatCurrency(preview.simulatedRevenue, preview.currencySymbol) : '$531.69'}
+                </p>
+                <p className="caption-5 text-[#4a5038] mt-1">From completed local orders</p>
+              </div>
+              <div className="p-6">
+                <p className="caption-4 text-[#6d5b65]">Dining room occupancy</p>
+                <p className="heading-4 text-[#241b20] tabular-nums mt-2">
+                  {preview ? `${preview.tablesOccupied} / ${preview.totalTables}` : '3 / 10'}
+                </p>
+                <p className="caption-5 text-[#6d5b65] mt-1">Tables currently seated</p>
+              </div>
+              <div className="p-6">
+                <p className="caption-4 text-[#6d5b65]">Active kitchen tickets</p>
+                <p className="heading-4 text-[#241b20] tabular-nums mt-2">
+                  {preview?.openTickets ?? 3}
+                </p>
+                <p className="caption-5 text-[#8f4323] mt-1">{preview?.activeOrders ?? 3} open service orders</p>
+              </div>
+              <div className="p-6">
+                <p className="caption-4 text-[#6d5b65]">Inventory threshold alerts</p>
+                <p className="heading-4 text-[#241b20] tabular-nums mt-2">
+                  {preview?.lowStockAlerts ?? 4}
+                </p>
+                <p className="caption-5 text-[#86520e] mt-1">Items ready for reorder</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 border-t border-[#e8dfd1]">
+              <div className="lg:col-span-7 p-6 bg-[#fcfaf7]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="title-3 text-[#241b20]">Dining floor at a glance</h3>
+                  <span className="caption-5 text-[#6d5b65]">Main Dining · Patio · Bar</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { code: 'T1', cap: '2 seats', state: 'Seated', tone: 'bg-[#45343e] text-[#fcfaf7] border-[#45343e]' },
+                    { code: 'T2', cap: '4 seats', state: 'Seated', tone: 'bg-[#45343e] text-[#fcfaf7] border-[#45343e]' },
+                    { code: 'T3', cap: '4 seats', state: 'Available', tone: 'bg-[#eef0e6] text-[#4a5038] border-[#d7dbc8]' },
+                    { code: 'T4', cap: '6 seats', state: 'Reserved 19:45', tone: 'bg-[#f8ebe4] text-[#8f4323] border-[#efd3c5]' },
+                    { code: 'T5', cap: '2 seats', state: 'Clearing', tone: 'bg-[#fbf1e0] text-[#86520e] border-[#e8d2ac]' },
+                    { code: 'P1', cap: '4 seats', state: 'Available', tone: 'bg-[#eef0e6] text-[#4a5038] border-[#d7dbc8]' },
+                    { code: 'P2', cap: '4 seats', state: 'Reserved 20:15', tone: 'bg-[#f8ebe4] text-[#8f4323] border-[#efd3c5]' },
+                    { code: 'B1', cap: '2 seats', state: 'Order ready', tone: 'bg-[#45343e] text-[#fcfaf7] border-[#45343e]' },
+                  ].map((tbl) => (
+                    <div key={tbl.code} className={`rounded-xl border p-3 ${tbl.tone}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="body-4 tabular-nums">{tbl.code}</span>
+                        <span className="caption-5 opacity-80">{tbl.cap}</span>
+                      </div>
+                      <p className="caption-4 mt-2">{tbl.state}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="lg:col-span-5 p-6 bg-[#241b20] text-[#f8f4ee]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="title-3 text-[#f8f4ee]">Kitchen pass display</h3>
+                  <span className="caption-5 text-[#c8bcc2]">Hot Line · Cold · Pastry</span>
+                </div>
+                <div className="space-y-3">
+                  {[
+                    { ticket: 'ROS-1042', table: 'Table T2', priority: 'Rush', items: '2 Ember Roasted Leeks, 2 Pacific Halibut, 1 Cauliflower Steak' },
+                    { ticket: 'ROS-1041', table: 'Table T1', priority: 'Preparing', items: '1 Seared Duck Breast, 1 Chanterelle Agnolotti' },
+                    { ticket: 'ROS-1043', table: 'Table B1', priority: 'Ready to run', items: '1 Burnt Honey Custard Tart (hold cleared)' },
+                  ].map((t) => (
