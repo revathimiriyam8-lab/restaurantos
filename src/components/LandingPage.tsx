@@ -134,3 +134,71 @@ function TaglineReveal() {
       const vh = window.innerHeight || 800;
       const start = vh * 0.88;
       const end = vh * 0.28;
+      const ratio = Math.min(1, Math.max(0, (start - rect.top) / Math.max(1, start - end)));
+      setLitCount(Math.round(ratio * TAGLINE_WORDS.length));
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={containerRef}
+      aria-label="Platform vision statement"
+      className="py-24 px-6 max-w-5xl mx-auto"
+    >
+      <p className="heading-2 max-w-3xl leading-tight">
+        {TAGLINE_WORDS.map((word, idx) => (
+          <span
+            key={`${word}-${idx}`}
+            className="inline-block mr-[0.28em] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              opacity: idx < litCount ? 1 : 0.26,
+              color: '#241b20',
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
+
+export function LandingPage({
+  onEnterAuth,
+}: {
+  onEnterAuth: (mode: 'login' | 'register' | 'demo') => void;
+}) {
+  const [preview, setPreview] = useState<PreviewStats | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+
+  useEffect(() => {
+    fetch('/api/public/preview')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setPreview(data as PreviewStats);
+      })
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#f3ede3] text-[#241b20]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#45343e] focus:text-[#fcfaf7]"
+      >
+        Skip to content
+      </a>
