@@ -268,3 +268,70 @@ One mode. Raw hex values from the brand.
 | `Red` | error | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
 | `Green` | success | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
 | `Yellow` | warning | 00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000 |
+| `Grayscale-Alpha` | see-through neutrals for overlays | 700-16, 700-24, 700-40, 700-64, 700-80 (the Grayscale/700 hex at 16%, 24%, 40%, 64%, 80% opacity, stored in the variable's own opacity field) |
+
+- `00` is near white, `500` is the base hue and `1000` is near black.
+- Keep the Grayscale dark steps on the allowed dark backgrounds: `1000` = #000000, `870` = #181818, `850` = #1F1F1F, `800` = #272727, `750` = #313131.
+
+#### Layer 2: `Color System`
+
+Modes `Light` and `Dark`. Every value is an alias to a Core Color. The Dark column is the user's reference mapping. Build the Light column by mirroring the shade (a dark surface at Grayscale 870 becomes a light surface near Grayscale 00/50), then check contrast.
+
+**Border**
+
+| Token | Dark alias |
+|---|---|
+| Border/Primary | Grayscale/750 |
+| Border/Primary-Disabled | Grayscale/800 |
+| Border/Primary-light | Grayscale/700 |
+| Border/Secondary | Grayscale/750 |
+| Border/Tertiary | Grayscale/600 |
+| Border/Action-Primary | Primary/400 |
+| Border/Action-Disabled | Primary/600 |
+| Border/Action-Secondary | Grayscale/500 |
+| Border/Error | Red/400 |
+| Border/Error-disabled | Red/700 |
+| Border/Success | Green/400 |
+| Border/Warning | Yellow/300 |
+| Border/Warning - Disabled | Yellow/700 |
+
+**Surface**
+
+| Token | Dark alias |
+|---|---|
+| Surface/Primary | Grayscale/870 |
+| Surface/Primary-Hover | Grayscale/800 |
+| Surface/Primary-Selected | Grayscale/700 |
+| Surface/Primary-subtle | Grayscale/850 |
+| Surface/Secondary | Grayscale/800 |
+| Surface/Secondary-Hover | Grayscale/700 |
+| Surface/Secondary-Selected | Grayscale/700 |
+| Surface/Secondary-Subtle | Grayscale/750 |
+| Surface/Tertiary | Grayscale/600 |
+| Surface/Tertiary-Hover | Grayscale/450 |
+| Surface/Accent | Accent/500 |
+| Surface/Accent-subtle | Accent/200 |
+| Surface/Info | Primary/400 |
+| Surface/Info-subtle | Primary/150 |
+| Surface/Error | Red/500 |
+| Surface/Error-subtle | Red/100 |
+| Surface/Error - Darker | Red/700 |
+| Surface/Inverted | Grayscale/00 |
+| Surface/Inverted-Hover | Grayscale/250 |
+| Surface/Inverted-Disabled | Grayscale/450 |
+| Surface/Warning | Yellow/500 |
+| Surface/Warning-subtle | Yellow/100 |
+| Surface/Warning - Hover | Yellow/700 |
+| Surface/Success | Green/500 |
+| Surface/Success-Subtle | Green/100 |
+
+**Action** (button and control fills)
+
+| Token | Dark alias |
+|---|---|
+| Action/Primary | Primary/500 |
+| Action/Primary-Hover | Primary/700 |
+| Action/Primary-Click | Primary/600 |
+| Action/Primary-Disabled | Primary/700 |
+| Action/Secondary | Grayscale/600 |
+| Action/Secondary-Hover | Grayscale/750 |
