@@ -387,3 +387,59 @@ export function MenuStudioView({
                 <option value="olive">Olive</option>
                 <option value="cream">Warm Cream</option>
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Optional image URL (https://)</label>
+              <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Leave blank to use monogram tile" className={inputClass} />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 body-6 text-[#241b20] cursor-pointer">
+            <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} className="accent-[#45343e]" />
+            Available for ordering tonight
+          </label>
+
+          <div className="flex items-center justify-between pt-4 border-t border-[#e8dfd1]">
+            {itemModal && itemModal !== 'new' ? (
+              <PrimaryButton type="button" variant="danger" onClick={() => deleteItem(itemModal)}>
+                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                Delete
+              </PrimaryButton>
+            ) : <span />}
+            <div className="flex items-center gap-2">
+              <PrimaryButton type="button" variant="secondary" onClick={() => setItemModal(null)}>Cancel</PrimaryButton>
+              <PrimaryButton type="submit" variant="primary" disabled={saving}>{saving ? 'Saving...' : 'Save dish'}</PrimaryButton>
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Categories Modal */}
+      <Modal open={catModal} title="Menu categories" onClose={() => setCatModal(false)}>
+        <div className="space-y-4">
+          <div className="divide-y divide-[#e8dfd1] border-y border-[#e8dfd1]">
+            {data.categories.map((c) => (
+              <div key={c.id} className="py-3 flex items-center justify-between">
+                <div>
+                  <p className="body-5 text-[#241b20]">{c.name}</p>
+                  <p className="caption-5 text-[#6d5b65]">{c.description || 'No description'}</p>
+                </div>
+                <span className="caption-4 text-[#6d5b65] tabular-nums">
+                  {data.menuItems.filter((i) => i.categoryId === c.id).length} items
+                </span>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={saveCategory} className="space-y-3 pt-2">
+            <h3 className="title-4 text-[#241b20]">Add new category</h3>
+            <input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Category name (e.g. Weekend Brunch)" className={inputClass} required />
+            <input value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Short description" className={inputClass} />
+            <div className="flex justify-end">
+              <PrimaryButton type="submit" variant="primary">Add category</PrimaryButton>
+            </div>
+          </form>
+        </div>
+      </Modal>
+    </div>
+  );
+}
