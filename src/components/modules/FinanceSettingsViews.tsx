@@ -456,3 +456,69 @@ export function ProfileSettingsView({
                   <input
                     type="time"
                     disabled={bh.closed}
+                    value={bh.open}
+                    onChange={(e) => setForm({ ...form, businessHours: form.businessHours.map((x, i) => i === idx ? { ...x, open: e.target.value } : x) })}
+                    className="col-span-3 px-2 py-1 rounded border border-[#c8bba6] disabled:opacity-40"
+                  />
+                  <input
+                    type="time"
+                    disabled={bh.closed}
+                    value={bh.close}
+                    onChange={(e) => setForm({ ...form, businessHours: form.businessHours.map((x, i) => i === idx ? { ...x, close: e.target.value } : x) })}
+                    className="col-span-3 px-2 py-1 rounded border border-[#c8bba6] disabled:opacity-40"
+                  />
+                  <label className="col-span-2 flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={bh.closed}
+                      onChange={(e) => setForm({ ...form, businessHours: form.businessHours.map((x, i) => i === idx ? { ...x, closed: e.target.checked } : x) })}
+                      className="accent-[#45343e]"
+                    />
+                    <span className="caption-5">Closed</span>
+                  </label>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end">
+              <PrimaryButton type="submit" variant="primary" disabled={saving}>{saving ? 'Saving...' : 'Save restaurant profile'}</PrimaryButton>
+            </div>
+          </form>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <p className="caption-2 text-[#6d5b65]">Taxes, service charges, role permissions, and JSON backups</p>
+        <h1 className="heading-3 text-[#241b20] mt-1">Settings</h1>
+      </div>
+
+      <form onSubmit={saveRestaurantSettings} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 space-y-5">
+        <h2 className="title-2 text-[#241b20]">Financial preferences</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div><label className={labelClass}>Tax rate (%)</label><input type="number" step="0.1" min="0" max="35" value={form.taxRate} onChange={(e) => setForm({ ...form, taxRate: Number(e.target.value) })} className={inputClass} /></div>
+          <div><label className={labelClass}>Service charge (%)</label><input type="number" step="0.1" min="0" max="35" value={form.serviceChargeRate} onChange={(e) => setForm({ ...form, serviceChargeRate: Number(e.target.value) })} className={inputClass} /></div>
+          <div><label className={labelClass}>Target food cost (%)</label><input type="number" step="0.5" min="5" max="80" value={form.targetFoodCostPct} onChange={(e) => setForm({ ...form, targetFoodCostPct: Number(e.target.value) })} className={inputClass} /></div>
+          <div><label className={labelClass}>Currency code</label><input value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} className={inputClass} /></div>
+          <div><label className={labelClass}>Currency symbol</label><input value={form.currencySymbol} onChange={(e) => setForm({ ...form, currencySymbol: e.target.value })} className={inputClass} /></div>
+          <div className="sm:col-span-3"><label className={labelClass}>Receipt footer message</label><input value={form.receiptFooter} onChange={(e) => setForm({ ...form, receiptFooter: e.target.value })} className={inputClass} /></div>
+        </div>
+
+        {isOwner && (
+          <div className="pt-4 border-t border-[#e8dfd1]">
+            <h3 className="title-3 text-[#241b20] mb-3">Role navigation permissions</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse caption-4">
+                <thead>
+                  <tr className="border-b border-[#e8dfd1] text-[#6d5b65]">
+                    <th className="py-2 pr-4 font-medium">Module</th>
+                    {(['manager', 'kitchen', 'service'] as UserRole[]).map((r) => (
+                      <th key={r} className="py-2 px-3 font-medium text-center">{humanizeLabel(r)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e8dfd1]">
+                  {allModules.filter((m) => m !== 'settings').map((mod) => (
