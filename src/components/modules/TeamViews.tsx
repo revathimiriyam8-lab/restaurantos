@@ -221,3 +221,59 @@ export function ShiftsView({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65] tabular-nums">
+            {totalHours.toFixed(1)} scheduled hours · Est. labor {formatCurrency(estimatedLabor, sym)}
+          </p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Shift planner</h1>
+        </div>
+        <PrimaryButton variant="accent" onClick={() => setModal(true)}>
+          <Plus className="w-4 h-4" strokeWidth={2} />
+          Assign shift
+        </PrimaryButton>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {weekDates.slice(0, 4).map((day) => {
+          const dayShifts = data.shifts.filter((s) => s.date === day.iso);
+          return (
+            <div key={day.iso} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#e8dfd1] bg-[#f8f4ee] flex justify-between items-center">
+                <span className="title-4 text-[#241b20]">{day.label}</span>
+                <span className="caption-5 text-[#6d5b65] tabular-nums">{dayShifts.length} shifts</span>
+              </div>
+              <div className="p-3 space-y-2.5 min-h-[160px]">
+                {dayShifts.map((sh) => {
+                  const member = staffById.get(sh.staffId);
+                  return (
+                    <div key={sh.id} className="rounded-lg border border-[#e8dfd1] bg-[#f8f4ee] p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="body-5 text-[#241b20]">{member?.name ?? 'Staff'}</p>
+                          <p className="caption-5 text-[#8f4323] tabular-nums">{sh.startTime} – {sh.endTime}</p>
+                        </div>
+                        <button type="button" onClick={() => removeShift(sh.id)} className="text-[#8c2d2d] p-1 hover:bg-[#f9e6e6] rounded cursor-pointer" aria-label="Delete shift">
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                      <p className="caption-5 text-[#6d5b65] mt-1">{sh.station}{sh.notes ? ` · ${sh.notes}` : ''}</p>
+                    </div>
+                  );
+                })}
+                {dayShifts.length === 0 && (
+                  <p className="caption-5 text-[#6d5b65] p-2">No shifts assigned yet.</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Full shift list table */}
+      <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#e8dfd1] bg-[#f8f4ee] title-4 text-[#241b20]">
+          All scheduled shifts
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
