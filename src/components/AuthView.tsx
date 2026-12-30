@@ -106,3 +106,57 @@ export function AuthView({
             Sign in with a local staff account, create a new profile, or step directly into one of four simulated roles for Alder & Fig Kitchen.
           </p>
         </div>
+
+        <div className="mt-10 pt-6 border-t border-[#5f4a56] text-xs text-[#dfd6da] space-y-1">
+          <p className="font-semibold text-[#fcfaf7]">Simulated local persistence</p>
+          <p>Passwords are salted and hashed with scrypt on the local server. Orders and payments are simulated records only.</p>
+        </div>
+      </aside>
+
+      {/* Right form panel */}
+      <main className="flex-1 flex items-center justify-center p-6 lg:p-12">
+        <div className="w-full max-w-lg rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 sm:p-8">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#ebe3d6] mb-6" role="tablist">
+            {([
+              { id: 'demo', label: 'Demo roles' },
+              { id: 'login', label: 'Sign in' },
+              { id: 'register', label: 'Register' },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={mode === tab.id}
+                onClick={() => { setMode(tab.id); setError(null); }}
+                className={`py-2 px-3 rounded-lg button-sm transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  mode === tab.id
+                    ? 'bg-[#fcfaf7] text-[#241b20] shadow-xs'
+                    : 'text-[#53424c] hover:text-[#241b20]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div role="alert" className="mb-5 rounded-lg border border-[#d9aaaa] bg-[#f9e6e6] px-4 py-3 caption-1 text-[#8c2d2d]">
+              {error}
+            </div>
+          )}
+
+          {mode === 'demo' ? (
+            <div>
+              <h2 className="heading-5 text-[#241b20]">Choose a role to preview</h2>
+              <p className="body-6 text-[#6d5b65] mt-1">
+                Navigation and permissions adapt automatically for each restaurant team role.
+              </p>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {DEMO_ROLES.map(({ role: r, title, person, detail, icon: Icon }) => (
+                  <button
+                    key={r}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleDemo(r)}
+                    className="text-left rounded-xl border border-[#ddd3c3] bg-[#f8f4ee] p-4 hover:border-[#a4512d] hover:bg-[#fcfaf7] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-60"
+                  >
