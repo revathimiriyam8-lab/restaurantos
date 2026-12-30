@@ -276,3 +276,58 @@ export function MenuStudioView({
               >
                 <div className="p-5">
                   <div className="flex items-start gap-3">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        referrerPolicy="no-referrer"
+                        className="w-12 h-12 rounded-lg object-cover shrink-0 border border-[#e8dfd1]"
+                      />
+                    ) : (
+                      <div className={`w-12 h-12 rounded-lg flex items-center justify-center caption-3 shrink-0 ${TONE_SWATCH[item.accentTone]}`}>
+                        {initials}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="title-3 text-[#241b20] truncate">{item.name}</h2>
+                        <span className="body-4 text-[#241b20] tabular-nums shrink-0">{formatCurrency(item.price, sym)}</span>
+                      </div>
+                      <p className="caption-5 text-[#6d5b65] mt-0.5">
+                        {catNameMap.get(item.categoryId) ?? 'Uncategorized'} · {item.station} · {item.prepMinutes} min
+                      </p>
+                    </div>
+                  </div>
+                  <p className="body-6 text-[#53424c] mt-3">{item.description || 'No description added yet.'}</p>
+                  {item.dietaryTags.length > 0 && (
+                    <p className="caption-5 text-[#4a5038] mt-2">{item.dietaryTags.join(' · ')}</p>
+                  )}
+                </div>
+
+                <div className="px-5 py-3 border-t border-[#e8dfd1] bg-[#f8f4ee] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <StatusLabel tone={item.available ? 'olive' : 'danger'} label={item.available ? 'Available' : 'Unavailable'} />
+                    {marginPct !== null && (
+                      <span className="caption-5 text-[#6d5b65] tabular-nums">
+                        Margin {marginPct.toFixed(0)}%
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleAvailability(item)}
+                      className="caption-3 text-[#45343e] hover:text-[#a4512d] cursor-pointer whitespace-nowrap"
+                    >
+                      {item.available ? 'Mark 86' : 'Restore'}
+                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => openEditItem(item)}
+                        className="caption-3 text-[#8f4323] hover:text-[#241b20] cursor-pointer whitespace-nowrap"
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </div>
