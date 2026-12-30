@@ -179,3 +179,64 @@ export function DashboardView({
             <h2 className="title-2 text-[#241b20]">Recent order activity</h2>
             {allowedModules.has('orders') && (
               <button
+                type="button"
+                onClick={() => onNavigate('orders')}
+                className="caption-3 text-[#45343e] hover:text-[#a4512d] cursor-pointer"
+              >
+                Manage orders →
+              </button>
+            )}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#e8dfd1] bg-[#f8f4ee] caption-4 text-[#6d5b65]">
+                  <th className="py-2.5 px-4 font-medium">Order</th>
+                  <th className="py-2.5 px-4 font-medium">Table / Guest</th>
+                  <th className="py-2.5 px-4 font-medium">Status</th>
+                  <th className="py-2.5 px-4 font-medium text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e8dfd1] body-6">
+                {data.orders.slice(0, 6).map((ord) => (
+                  <tr key={ord.id} className="hover:bg-[#f8f4ee] transition-colors">
+                    <td className="py-3 px-4 tabular-nums font-medium text-[#241b20]">
+                      {ord.orderNumber}
+                      <span className="block caption-5 text-[#6d5b65] font-normal">{formatTimeAgo(ord.createdAt)}</span>
+                    </td>
+                    <td className="py-3 px-4 text-[#53424c]">
+                      {ord.tableNumber ? `Table ${ord.tableNumber}` : 'Takeout'} · {ord.guestName}
+                    </td>
+                    <td className="py-3 px-4">
+                      <StatusLabel
+                        tone={
+                          ord.status === 'completed' || ord.status === 'served'
+                            ? 'olive'
+                            : ord.status === 'ready'
+                            ? 'burnt'
+                            : ord.status === 'cancelled'
+                            ? 'danger'
+                            : 'amber'
+                        }
+                        label={humanizeLabel(ord.status)}
+                      />
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums text-[#241b20] font-medium">
+                      {formatCurrency(ord.total, sym)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div className="lg:col-span-5 space-y-6">
+          <section className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e8dfd1]">
+              <h2 className="title-2 text-[#241b20]">Upcoming reservations</h2>
+              {allowedModules.has('reservations') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('reservations')}
+                  className="caption-3 text-[#45343e] hover:text-[#a4512d] cursor-pointer"
