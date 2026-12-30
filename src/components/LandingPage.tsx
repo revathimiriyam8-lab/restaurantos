@@ -542,3 +542,72 @@ export function LandingPage({
                     {isOpen && (
                       <p className="body-6 text-[#53424c] pb-5 max-w-2xl">{item.a}</p>
                     )}
+                  </div>
+                );
+              })}
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-20 px-6 max-w-6xl mx-auto">
+          <RevealBlock>
+            <div className="rounded-2xl bg-[#45343e] text-[#f8f4ee] px-8 py-14 md:px-14 flex flex-col md:flex-row md:items-center justify-between gap-8">
+              <div className="max-w-xl">
+                <h2 className="heading-3 text-[#fcfaf7]">Open tonight’s service floor</h2>
+                <p className="body-3 text-[#dfd6da] mt-3">
+                  Explore every workflow immediately with a preloaded demonstration role, or register your own team account stored locally.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <PrimaryButton onClick={() => onEnterAuth('demo')} variant="accent" className="px-5 py-3 button-md">
+                  Open demo workspace
+                </PrimaryButton>
+                <button
+                  type="button"
+                  onClick={() => onEnterAuth('login')}
+                  className="px-5 py-3 rounded-lg border border-[#7c6472] text-[#f8f4ee] button-md hover:bg-[#594450] transition-colors cursor-pointer"
+                >
+                  Sign in
+                </button>
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#ddd3c3] py-10 px-6 max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p className="body-4 text-[#45343e]">RestaurantOS</p>
+          <p className="caption-5 text-[#6d5b65] mt-0.5">
+            Run Service. Shape Experience. Orders and payments are simulated local records.
+          </p>
+        </div>
+        <div className="flex items-center gap-6 caption-4 text-[#53424c]">
+          <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-[#241b20] cursor-pointer">
+            Privacy notice
+          </button>
+          <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-[#241b20] cursor-pointer">
+            Usage terms
+          </button>
+          <button type="button" onClick={() => onEnterAuth('demo')} className="hover:text-[#241b20] cursor-pointer">
+            Workspace
+          </button>
+        </div>
+      </footer>
+
+      <Modal
+        open={legalModal !== null}
+        title={legalModal === 'privacy' ? 'Privacy notice' : 'Usage terms'}
+        onClose={() => setLegalModal(null)}
+      >
+        <p className="body-6 text-[#53424c] leading-relaxed">
+          {legalModal === 'privacy'
+            ? 'RestaurantOS stores restaurant configuration, menus, tables, reservations, orders, inventory, staff rosters, and expenses inside local JSON files on the running server. Passwords for registered accounts are salted and hashed using scrypt. No third party analytics or payment processors receive your data.'
+            : 'RestaurantOS is provided with simulated restaurant operations records for planning, workflow demonstration, and training. All order settlements, invoices, and purchase order payments are simulated local records and do not move real funds.'}
+        </p>
+      </Modal>
+    </div>
+  );
+}
