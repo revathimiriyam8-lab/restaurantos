@@ -381,3 +381,67 @@ export function OrdersView({
                 ))}
               </div>
             </div>
+
+            <div className="lg:col-span-5 rounded-xl border border-[#ddd3c3] bg-[#f8f4ee] p-4 flex flex-col justify-between">
+              <div>
+                <p className="title-4 text-[#241b20] mb-3">Order ticket ({draftLines.reduce((s, l) => s + l.quantity, 0)} items)</p>
+                {draftLines.length === 0 ? (
+                  <p className="caption-2 text-[#6d5b65] py-6">No items selected yet.</p>
+                ) : (
+                  <div className="space-y-2.5 max-h-48 overflow-y-auto">
+                    {draftLines.map((line) => {
+                      const menu = menuById.get(line.menuItemId);
+                      if (!menu) return null;
+                      return (
+                        <div key={line.menuItemId} className="bg-[#fcfaf7] border border-[#e8dfd1] rounded-lg p-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="caption-1 text-[#241b20] truncate">{menu.name}</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button type="button" onClick={() => adjustQty(line.menuItemId, -1)} className="p-1 rounded hover:bg-[#ebe3d6] cursor-pointer" aria-label="Decrease quantity"><Minus className="w-3.5 h-3.5" /></button>
+                              <span className="caption-3 tabular-nums w-4 text-center">{line.quantity}</span>
+                              <button type="button" onClick={() => adjustQty(line.menuItemId, 1)} className="p-1 rounded hover:bg-[#ebe3d6] cursor-pointer" aria-label="Increase quantity"><Plus className="w-3.5 h-3.5" /></button>
+                              <button type="button" onClick={() => adjustQty(line.menuItemId, -99)} className="p-1 text-[#8c2d2d] hover:bg-[#f9e6e6] rounded cursor-pointer" aria-label="Remove item"><Trash2 className="w-3.5 h-3.5" /></button>
+                            </div>
+                          </div>
+                          <input
+                            value={line.notes}
+                            onChange={(e) => setDraftLines((prev) => prev.map((p) => p.menuItemId === line.menuItemId ? { ...p, notes: e.target.value } : p))}
+                            placeholder="Kitchen note (allergies, cook temp)"
+                            className="mt-1.5 w-full px-2 py-1 text-xs rounded border border-[#ddd3c3] bg-[#fcfaf7]"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-[#ddd3c3] space-y-1 caption-4 text-[#53424c]">
+                <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{formatCurrency(draftTotals.subtotal, sym)}</span></div>
+                <div className="flex justify-between"><span>Tax ({data.settings.taxRate}%)</span><span className="tabular-nums">{formatCurrency(draftTotals.tax, sym)}</span></div>
+                <div className="flex justify-between"><span>Service charge ({data.settings.serviceChargeRate}%)</span><span className="tabular-nums">{formatCurrency(draftTotals.service, sym)}</span></div>
+                <div className="flex justify-between body-4 text-[#241b20] pt-1"><span>Total</span><span className="tabular-nums">{formatCurrency(draftTotals.total, sym)}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Order notes</label>
+            <input value={orderNotes} onChange={(e) => setOrderNotes(e.target.value)} placeholder="Course pacing or table notes" className={inputClass} />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setCreateOpen(false)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="accent" disabled={submitting || draftLines.length === 0}>
+              {submitting ? 'Sending...' : 'Fire order to kitchen'}
+            </PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Simulated Payment Modal */}
+      <Modal
+        open={payOrder !== null}
+        title={`Settle ${payOrder?.orderNumber ?? ''}`}
+        subtitle="Simulated local payment only. No real card or bank transaction is processed."
+        onClose={() => setPayOrder(null)}
