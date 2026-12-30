@@ -275,3 +275,59 @@ export function seedAllDataIfMissing(): void {
     { id: 'stf-1', name: 'Clara Hendrick', email: 'clara@alderandfig.example', phone: '(503) 555-0301', role: 'owner', jobTitle: 'Proprietor & General Manager', hourlyRate: 48.0, hireDate: '2022-04-12', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '13:30', clockOut: null }] },
     { id: 'stf-2', name: 'Julian Osei', email: 'julian@alderandfig.example', phone: '(503) 555-0308', role: 'manager', jobTitle: 'Floor Manager', hourlyRate: 32.5, hireDate: '2023-02-01', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '14:45', clockOut: null }] },
     { id: 'stf-3', name: 'Marta Kowalczyk', email: 'marta@alderandfig.example', phone: '(503) 555-0314', role: 'kitchen', jobTitle: 'Executive Chef', hourlyRate: 42.0, hireDate: '2022-06-20', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '12:00', clockOut: null }] },
+    { id: 'stf-4', name: 'Diego Serrano', email: 'diego@alderandfig.example', phone: '(503) 555-0322', role: 'kitchen', jobTitle: 'Sous Chef (Hearth)', hourlyRate: 28.0, hireDate: '2023-09-10', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '13:15', clockOut: null }] },
+    { id: 'stf-5', name: 'Elena Morris', email: 'elena@alderandfig.example', phone: '(503) 555-0335', role: 'service', jobTitle: 'Lead Server', hourlyRate: 21.5, hireDate: '2024-01-15', active: true, attendance: [{ date: today, status: 'clocked_in', clockIn: '15:30', clockOut: null }] },
+    { id: 'stf-6', name: 'Marcus Chen', email: 'marcus@alderandfig.example', phone: '(503) 555-0341', role: 'service', jobTitle: 'Server & Sommelier Support', hourlyRate: 22.0, hireDate: '2024-05-03', active: true, attendance: [{ date: today, status: 'scheduled', clockIn: null, clockOut: null }] },
+  ];
+
+  const shifts: ShiftRecord[] = [
+    { id: 'shf-1', staffId: 'stf-1', date: today, startTime: '13:30', endTime: '22:00', station: 'Office & Floor', notes: 'Evening briefing at 16:00' },
+    { id: 'shf-2', staffId: 'stf-2', date: today, startTime: '15:00', endTime: '23:00', station: 'Dining Room', notes: 'Close register & cashout' },
+    { id: 'shf-3', staffId: 'stf-3', date: today, startTime: '12:00', endTime: '22:30', station: 'Expo & Pass', notes: 'Tasting prep for PR1' },
+    { id: 'shf-4', staffId: 'stf-4', date: today, startTime: '13:00', endTime: '22:30', station: 'Hot Line', notes: 'Wood fire start at 14:00' },
+    { id: 'shf-5', staffId: 'stf-5', date: today, startTime: '15:30', endTime: '23:00', station: 'Main Dining', notes: 'Section A' },
+    { id: 'shf-6', staffId: 'stf-6', date: today, startTime: '16:30', endTime: '23:00', station: 'Patio & Bar', notes: 'Wine pairing assist' },
+    { id: 'shf-7', staffId: 'stf-3', date: tomorrow, startTime: '12:00', endTime: '22:00', station: 'Expo & Pass', notes: 'Morning inventory count' },
+    { id: 'shf-8', staffId: 'stf-5', date: tomorrow, startTime: '16:00', endTime: '22:30', station: 'Main Dining', notes: '' },
+    { id: 'shf-9', staffId: 'stf-4', date: daysOffset(2), startTime: '13:00', endTime: '22:00', station: 'Hot Line', notes: '' },
+    { id: 'shf-10', staffId: 'stf-2', date: daysOffset(2), startTime: '15:00', endTime: '22:30', station: 'Dining Room', notes: '' },
+  ];
+
+  const expenses: ExpenseRecord[] = [
+    { id: 'exp-1', date: daysOffset(-1), category: 'Food & Beverage', vendor: 'Willamette Valley Creamery', description: 'Weekly dairy and burrata invoice #4821', amount: 185.6, paymentMethod: 'ACH simulated', status: 'paid_simulated', notes: 'Matched to PO-2041', createdAt: isoMinutesAgo(1500) },
+    { id: 'exp-2', date: daysOffset(-2), category: 'Utilities', vendor: 'Pacific Gas & Electric', description: 'Monthly gas and hearth ventilation electric', amount: 642.18, paymentMethod: 'Card simulated', status: 'paid_simulated', notes: '', createdAt: isoMinutesAgo(2900) },
+    { id: 'exp-3', date: daysOffset(-5), category: 'Rent', vendor: 'Hawthorne Property Group', description: 'Monthly dining room & kitchen lease', amount: 4850.0, paymentMethod: 'ACH simulated', status: 'paid_simulated', notes: '', createdAt: isoMinutesAgo(7200) },
+    { id: 'exp-4', date: daysOffset(-3), category: 'Supplies', vendor: 'GreenLeaf Linen & Paper', description: 'Table linens, napkins, compostable takeout boxes', amount: 318.4, paymentMethod: 'Card simulated', status: 'paid_simulated', notes: '', createdAt: isoMinutesAgo(4100) },
+    { id: 'exp-5', date: daysOffset(-1), category: 'Maintenance', vendor: 'Rose City Hood Service', description: 'Scheduled grease trap and hood filter cleaning', amount: 275.0, paymentMethod: 'Check simulated', status: 'pending', notes: 'Invoice due next Friday', createdAt: isoMinutesAgo(1100) },
+    { id: 'exp-6', date: today, category: 'Food & Beverage', vendor: 'Cascade Hearth Produce', description: 'Figs and wild chanterelles express order', amount: 172.0, paymentMethod: 'Card simulated', status: 'pending', notes: 'PO-2042 in transit', createdAt: isoMinutesAgo(210) },
+    { id: 'exp-7', date: daysOffset(-4), category: 'Marketing', vendor: 'Neighborhood Dining Guide', description: 'Autumn tasting menu editorial listing', amount: 240.0, paymentMethod: 'Card simulated', status: 'paid_simulated', notes: '', createdAt: isoMinutesAgo(5700) },
+  ];
+
+  seedIfMissing('settings.json', settings);
+  seedIfMissing('menu_categories.json', categories);
+  seedIfMissing('menu_items.json', menuItems);
+  seedIfMissing('tables.json', tables);
+  seedIfMissing('reservations.json', reservations);
+  seedIfMissing('suppliers.json', suppliers);
+  seedIfMissing('ingredients.json', ingredients);
+  seedIfMissing('recipes.json', recipes);
+  seedIfMissing('orders.json', orders);
+  seedIfMissing('kitchen_tickets.json', kitchenTickets);
+  seedIfMissing('staff.json', staff);
+  seedIfMissing('shifts.json', shifts);
+  seedIfMissing('expenses.json', expenses);
+  seedIfMissing('users.json', []);
+}
+
+export function hashPassword(password: string, existingSalt?: string): { hash: string; salt: string } {
+  const salt = existingSalt ?? crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return { hash: derived, salt };
+}
+
+export function verifyPassword(password: string, storedHash: string, storedSalt: string): boolean {
+  const derived = crypto.scryptSync(password, storedSalt, 64);
+  const storedBuf = Buffer.from(storedHash, 'hex');
+  if (derived.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(derived, storedBuf);
+}
