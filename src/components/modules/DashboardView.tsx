@@ -240,3 +240,64 @@ export function DashboardView({
                   type="button"
                   onClick={() => onNavigate('reservations')}
                   className="caption-3 text-[#45343e] hover:text-[#a4512d] cursor-pointer"
+                >
+                  View all →
+                </button>
+              )}
+            </div>
+            <div className="divide-y divide-[#e8dfd1]">
+              {upcomingReservations.map((res) => {
+                const tbl = data.tables.find((t) => t.id === res.tableId);
+                return (
+                  <div key={res.id} className="px-5 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="body-5 text-[#241b20]">{res.guestName}</p>
+                      <p className="caption-5 text-[#6d5b65]">
+                        {res.date} · {res.time} · Party of {res.partySize}
+                      </p>
+                    </div>
+                    <span className="caption-3 text-[#45343e] tabular-nums whitespace-nowrap">
+                      {tbl ? `Table ${tbl.number}` : 'Unassigned'}
+                    </span>
+                  </div>
+                );
+              })}
+              {upcomingReservations.length === 0 && (
+                <p className="px-5 py-6 body-6 text-[#6d5b65]">No upcoming reservations scheduled.</p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e8dfd1]">
+              <h2 className="title-2 text-[#241b20]">Inventory alerts</h2>
+              {allowedModules.has('inventory') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('inventory')}
+                  className="caption-3 text-[#8f4323] hover:text-[#45343e] cursor-pointer"
+                >
+                  Restock →
+                </button>
+              )}
+            </div>
+            <div className="divide-y divide-[#e8dfd1]">
+              {lowStock.slice(0, 4).map((ing) => (
+                <div key={ing.id} className="px-5 py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="body-5 text-[#241b20]">{ing.name}</p>
+                    <p className="caption-5 text-[#6d5b65]">Reorder threshold {ing.reorderThreshold} {ing.unit}</p>
+                  </div>
+                  <StatusLabel tone="danger" label={`${ing.quantity} ${ing.unit}`} />
+                </div>
+              ))}
+              {lowStock.length === 0 && (
+                <p className="px-5 py-6 body-6 text-[#4a5038]">Every ingredient is stocked above reorder level.</p>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
