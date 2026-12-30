@@ -253,3 +253,67 @@ export function OrdersView({
                     <h2 className="title-2 text-[#241b20] tabular-nums">
                       {ord.orderNumber} · {ord.tableNumber ? `Table ${ord.tableNumber}` : 'Takeout'}
                     </h2>
+                    <p className="caption-5 text-[#6d5b65] mt-0.5">
+                      {ord.guestName} · {ord.serverName} · {formatTimeAgo(ord.createdAt)}
+                      {ord.priority !== 'standard' && ` · ${ord.priority.toUpperCase()} priority`}
+                    </p>
+                  </div>
+                  <StatusLabel
+                    tone={
+                      ord.status === 'completed' || ord.status === 'served'
+                        ? 'olive'
+                        : ord.status === 'ready'
+                        ? 'burnt'
+                        : ord.status === 'cancelled'
+                        ? 'danger'
+                        : 'amber'
+                    }
+                    label={humanizeLabel(ord.status)}
+                  />
+                </div>
+
+                <ul className="mt-4 divide-y divide-[#e8dfd1] border-y border-[#e8dfd1] body-6">
+                  {ord.items.map((line) => (
+                    <li key={line.id} className="py-2 flex items-start justify-between gap-3">
+                      <span className="text-[#241b20]">
+                        <span className="font-semibold tabular-nums">{line.quantity}×</span> {line.name}
+                        {line.notes && <span className="block caption-5 text-[#8f4323]">{line.notes}</span>}
+                      </span>
+                      <span className="tabular-nums text-[#53424c]">{formatCurrency(line.unitPrice * line.quantity, sym)}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-3 space-y-1 caption-4 text-[#6d5b65]">
+                  <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{formatCurrency(ord.subtotal, sym)}</span></div>
+                  <div className="flex justify-between"><span>Tax ({ord.taxRate}%) · Service ({ord.serviceChargeRate}%)</span><span className="tabular-nums">{formatCurrency(ord.taxAmount + ord.serviceChargeAmount, sym)}</span></div>
+                  <div className="flex justify-between body-4 text-[#241b20] pt-1"><span>Total</span><span className="tabular-nums">{formatCurrency(ord.total, sym)}</span></div>
+                </div>
+              </div>
+
+              <div className="px-5 py-3 bg-[#f8f4ee] border-t border-[#e8dfd1] flex flex-wrap items-center justify-between gap-2">
+                <div className="caption-5 text-[#6d5b65]">
+                  {ord.paymentStatus === 'paid_simulated'
+                    ? `Paid (${humanizeLabel(ord.paymentMethod ?? 'card_simulated')})`
+                    : ord.inventoryDeducted
+                    ? 'Inventory deducted'
+                    : 'Pending deduction'}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setReceiptOrder(ord)} className="caption-3 text-[#45343e] hover:underline cursor-pointer">
+                    Receipt
+                  </button>
+                  {tab === 'active' && ord.status === 'ready' && (
+                    <PrimaryButton variant="secondary" onClick={() => updateOrderStatus(ord, 'served')}>Mark served</PrimaryButton>
+                  )}
+                  {tab === 'active' && (
+                    <PrimaryButton variant="primary" onClick={() => { setPayOrder(ord); setPaymentMethod('card_simulated'); }}>
+                      Settle (simulated)
+                    </PrimaryButton>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
