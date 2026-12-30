@@ -57,3 +57,63 @@ If the user cannot answer, make a reasonable assumption, state it in one line, a
 3. Primary CTA, clear verb plus what they get
 4. One proof signal, logo strip, stat, or short testimonial
 5. Hero visual, product screenshot or video, or a strong illustration
+
+**Mid page (the argument)**
+6. Problem to solution, one section
+7. Benefits, three to five, outcome driven
+8. How it works, three steps
+9. Social proof, testimonials or a case study
+
+**Bottom (objection handling)**
+10. FAQ, six to twelve questions
+11. Risk reversal, trial, cancel anytime, guarantee
+12. Final CTA, identical to the top
+
+Include the mandatory tagline reveal section from B11 somewhere in the mid page argument, typically right after the hero or after benefits.
+
+## A3. Layout selection
+
+Pick one and say why.
+
+| Type | Use when |
+|---|---|
+| **A. Classic hero plus sections** | The product is understandable from a hero screenshot. Most common. |
+| **B. Long form story** | You need to educate and overcome skepticism. |
+| **C. Minimal conversion page** | High intent traffic (email to known users), or a short offer like a download or waitlist. |
+| **D. Comparison page** | Search intent includes alternatives ("X vs Y", "best for"). Usually paired with SEO pages. |
+
+## A4. Conversion rules
+
+**Match message to source.** If traffic comes from ads, mirror the ad headline in the hero and keep the same promise and visual tone.
+
+**Make the next step obvious.** One primary CTA. Never place competing CTAs above the fold.
+
+**Write benefit first.** Features are what it does. Benefits are what that means for them.
+
+**Be specific.**
+- ❌ "Save time and streamline"
+- ✅ "Cut your weekly reporting from 4 hours to 15 minutes"
+
+**Reduce risk.** Pick at least one: free trial, free plan, no credit card, cancel anytime, money back guarantee.
+
+**Treat objections as a section, not a footnote.** Move the FAQ earlier for high friction offers. Put proof directly beside the claim it supports.
+
+## A5. Copywriting
+
+**Headline formulas**
+- "{Outcome} without {pain}"
+- "The {category} for {audience}"
+- "Ship {result} in {time}"
+
+**Subheadline.** One or two sentences. Clarify what it is and who it is for.
+
+**CTA.** Verb plus what they get. Never "Learn more" or "Submit". Use "Start free trial", "Book a demo", "Get the checklist".
+
+**Benefit bullets.** Bold benefit, then the proof or detail. Example: **Faster iteration** — generate three layout variants in one click.
+
+Note: the copy rules in B1 still apply. No hyphens inside sentences, no orphaned words.
+
+## A6. Build order
+
+Work section by section, in this order:
+
