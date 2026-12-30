@@ -100,3 +100,54 @@ export function WorkspaceShell({
   function navigate(mod: ModuleId) {
     if (!allowedModules.has(mod)) return;
     setActive(mod);
+    setSidebarOpen(false);
+  }
+
+  function startOrderForTable(tableId: string) {
+    setPendingTableForOrder(tableId);
+    navigate('orders');
+  }
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full bg-[#241b20] text-[#f8f4ee]">
+      <div className="px-5 py-5 border-b border-[#3a2b34] flex items-center justify-between">
+        <div>
+          <p className="text-lg font-bold tracking-tight text-[#fcfaf7]">RestaurantOS</p>
+          <p className="caption-5 text-[#c8bcc2] mt-0.5 truncate max-w-[170px]">{data.settings.name}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+          className="lg:hidden p-1.5 rounded-lg text-[#dfd6da] hover:bg-[#3a2b34]"
+        >
+          <X className="w-5 h-5" strokeWidth={1.75} />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Workspace modules">
+        {NAV_GROUPS.map((group) => {
+          const visible = group.items.filter((i) => allowedModules.has(i.id));
+          if (visible.length === 0) return null;
+          return (
+            <div key={group.title}>
+              <p className="px-3 caption-5 text-[#a5929d] mb-1.5">{group.title}</p>
+              <div className="space-y-0.5">
+                {visible.map(({ id, label, icon: Icon }) => {
+                  const isActive = active === id;
+                  const count = id === 'kitchen' ? openTicketCount : id === 'inventory' ? lowStockCount : 0;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => navigate(id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg body-5 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#45343e] text-[#fcfaf7]'
+                          : 'text-[#d6ccd1] hover:bg-[#2f232a] hover:text-[#fcfaf7]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                        <span className="truncate">{label}</span>
