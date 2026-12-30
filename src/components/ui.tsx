@@ -194,3 +194,52 @@ export function RevealBlock({
       setVisible(true);
       return;
     }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.14 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`reveal-block ${visible ? 'is-visible' : ''} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export function PrimaryButton({
+  children,
+  className = '',
+  variant = 'primary',
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost';
+}) {
+  const styles = {
+    primary: 'bg-[#45343e] text-[#fcfaf7] hover:bg-[#35272f] border border-transparent',
+    accent: 'bg-[#a4512d] text-[#fcfaf7] hover:bg-[#8f4323] border border-transparent',
+    secondary: 'bg-[#fcfaf7] text-[#241b20] border border-[#c8bba6] hover:bg-[#ebe3d6]',
+    danger: 'bg-[#f9e6e6] text-[#8c2d2d] border border-[#d9aaaa] hover:bg-[#f2d2d2]',
+    ghost: 'bg-transparent text-[#45343e] hover:bg-[#ebe3d6] border border-transparent',
+  }[variant];
+
+  return (
+    <button
+      {...props}
+      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg button-sm whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${styles} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export const inputClass =
+  'w-full px-3 py-2 rounded-lg border border-[#c8bba6] bg-[#fcfaf7] text-[#241b20] body-6 placeholder:text-[#86757f] focus:border-[#a4512d] focus:outline-none transition-colors duration-200';
+export const labelClass = 'block caption-1 text-[#45343e] mb-1.5';
