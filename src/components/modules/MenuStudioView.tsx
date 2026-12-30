@@ -164,3 +164,59 @@ export function MenuStudioView({
       setItemModal(null);
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Could not remove menu item.');
+    }
+  }
+
+  async function saveCategory(e: React.FormEvent) {
+    e.preventDefault();
+    if (!catName.trim()) {
+      notify('error', 'Category name is required.');
+      return;
+    }
+    try {
+      const created = await apiRequest<MenuCategory>('/api/categories', {
+        method: 'POST',
+        body: JSON.stringify({ name: catName.trim(), description: catDesc.trim() }),
+      });
+      onUpdate({ categories: [...data.categories, created] });
+      setCatName('');
+      setCatDesc('');
+      notify('success', `Created category ${created.name}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not create category.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">{data.menuItems.length} dishes across {data.categories.length} sections</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Menu studio</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PrimaryButton
+            variant="secondary"
+            onClick={() => downloadAuthenticatedFile('/api/export/menu', 'restaurantos-menu.csv').catch((e) => notify('error', e.message))}
+          >
+            <Download className="w-4 h-4" strokeWidth={1.75} />
+            Export CSV
+          </PrimaryButton>
+          {canEdit && (
+            <>
+              <PrimaryButton variant="secondary" onClick={() => setCatModal(true)}>
+                Categories
+              </PrimaryButton>
+              <PrimaryButton variant="accent" onClick={openNewItem}>
+                <Plus className="w-4 h-4" strokeWidth={2} />
+                Add dish
+              </PrimaryButton>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#ebe3d6] overflow-x-auto max-w-full">
+          <button
