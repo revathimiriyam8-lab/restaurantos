@@ -510,3 +510,76 @@ export function SuppliersView({
         body: JSON.stringify({
           name: name.trim(), contactName: contactName.trim(), phone: phone.trim(),
           email: email.trim(), category: category.trim(), leadTimeDays: Number(leadTimeDays),
+          paymentTerms: paymentTerms.trim(),
+        }),
+      });
+      onUpdate({ suppliers: [...data.suppliers, created] });
+      setSupModal(false);
+      setName(''); setContactName(''); setPhone(''); setEmail('');
+      notify('success', `Added supplier ${created.name}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to save supplier.');
+    }
+  }
+
+  async function createPO(e: React.FormEvent) {
+    e.preventDefault();
+    if (!poSupplier) return;
+    try {
+      const res = await apiRequest<{ supplier: Supplier }>(`/api/suppliers/${poSupplier.id}/purchase-orders`, {
+        method: 'POST',
+        body: JSON.stringify({ items: [{ ingredientId: poIngId, quantity: Number(poQty) }] }),
+      });
+      onUpdate({ suppliers: data.suppliers.map((s) => (s.id === res.supplier.id ? res.supplier : s)) });
+      setPoSupplier(null);
+      notify('success', `Purchase order placed with ${res.supplier.name}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to create purchase order.');
+    }
+  }
+
+  async function receivePO(supplierId: string, poId: string) {
+    try {
+      const res = await apiRequest<{ supplier: Supplier; ingredients: Ingredient[]; expenses: ExpenseRecord[] }>(
+        `/api/suppliers/${supplierId}/purchase-orders/${poId}/receive`,
+        { method: 'POST' }
+      );
+      onUpdate({
+        suppliers: data.suppliers.map((s) => (s.id === res.supplier.id ? res.supplier : s)),
+        ingredients: res.ingredients,
+        expenses: res.expenses,
+      });
+      notify('success', 'Delivery received. Inventory restocked and expense recorded.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not receive purchase order.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">{data.suppliers.length} active vendors · Receiving a delivery updates ingredient stock and expenses</p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Supplier management</h1>
+        </div>
+        <PrimaryButton variant="accent" onClick={() => setSupModal(true)}>
+          <Plus className="w-4 h-4" strokeWidth={2} />
+          Add supplier
+        </PrimaryButton>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {data.suppliers.map((sup) => (
+          <article key={sup.id} className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden flex flex-col justify-between">
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="title-2 text-[#241b20]">{sup.name}</h2>
+                  <p className="caption-4 text-[#6d5b65]">{sup.category} · {sup.leadTimeDays}d lead · {sup.paymentTerms}</p>
+                </div>
+                <PrimaryButton variant="secondary" onClick={() => setPoSupplier(sup)}>
+                  New PO
+                </PrimaryButton>
+              </div>
+              <p className="caption-2 text-[#53424c] mt-3">
+                {sup.contactName} · {sup.phone} · {sup.email}
