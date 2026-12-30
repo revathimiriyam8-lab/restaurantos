@@ -126,3 +126,67 @@ export function TablesView({
           >
             {sec === 'all' ? 'All sections' : sec}
           </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {filtered.map((tbl) => {
+          const linkedOrder = data.orders.find((o) => o.id === tbl.currentOrderId);
+          const linkedRes = data.reservations.find((r) => r.id === tbl.currentReservationId);
+          const surface = {
+            available: 'bg-[#fcfaf7] border-[#d7dbc8]',
+            seated: 'bg-[#45343e] border-[#45343e] text-[#fcfaf7]',
+            reserved: 'bg-[#f8ebe4] border-[#efd3c5]',
+            clearing: 'bg-[#fbf1e0] border-[#e8d2ac]',
+          }[tbl.status];
+          const mutedText = tbl.status === 'seated' ? 'text-[#dfd6da]' : 'text-[#6d5b65]';
+
+          return (
+            <div key={tbl.id} className={`rounded-xl border p-5 flex flex-col justify-between min-h-[178px] ${surface}`}>
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="heading-5 tabular-nums">{tbl.number}</h2>
+                    <p className={`caption-5 ${mutedText}`}>{tbl.section} · {tbl.capacity} seats</p>
+                  </div>
+                  <span className={`caption-3 ${tbl.status === 'seated' ? 'text-[#f2a684]' : tbl.status === 'available' ? 'text-[#4a5038]' : tbl.status === 'reserved' ? 'text-[#8f4323]' : 'text-[#86520e]'}`}>
+                    {humanizeLabel(tbl.status)}
+                  </span>
+                </div>
+                <div className={`mt-3 caption-4 ${mutedText} space-y-1`}>
+                  {linkedOrder && <p>Order {linkedOrder.orderNumber} ({humanizeLabel(linkedOrder.status)})</p>}
+                  {linkedRes && <p>Booked: {linkedRes.guestName} · {linkedRes.time}</p>}
+                  {!linkedOrder && !linkedRes && tbl.notes && <p>{tbl.notes}</p>}
+                </div>
+              </div>
+
+              <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2 ${tbl.status === 'seated' ? 'border-[#5f4a56]' : 'border-[#e8dfd1]'}`}>
+                <div className="flex items-center gap-3">
+                  {tbl.status !== 'seated' && (
+                    <button
+                      type="button"
+                      onClick={() => onStartOrderForTable(tbl.id)}
+                      className="caption-3 text-[#8f4323] hover:underline cursor-pointer"
+                    >
+                      Open order
+                    </button>
+                  )}
+                  {tbl.status === 'clearing' && (
+                    <button
+                      type="button"
+                      onClick={() => quickStatus(tbl, 'available')}
+                      className="caption-3 text-[#4a5038] hover:underline cursor-pointer"
+                    >
+                      Mark clean
+                    </button>
+                  )}
+                  {tbl.status === 'seated' && (
+                    <button
+                      type="button"
+                      onClick={() => quickStatus(tbl, 'clearing')}
+                      className="caption-3 text-[#fcfaf7] hover:underline cursor-pointer"
+                    >
+                      Set clearing
+                    </button>
+                  )}
+                </div>
