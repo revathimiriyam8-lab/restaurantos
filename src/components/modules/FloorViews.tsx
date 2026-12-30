@@ -190,3 +190,67 @@ export function TablesView({
                     </button>
                   )}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openEdit(tbl)}
+                  className={`caption-3 cursor-pointer hover:underline ${tbl.status === 'seated' ? 'text-[#dfd6da]' : 'text-[#45343e]'}`}
+                >
+                  Edit
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <Modal open={modal !== null} title={modal === 'new' ? 'Add dining table' : 'Edit table'} onClose={() => setModal(null)}>
+        <form onSubmit={saveTable} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass}>Table number</label>
+              <input value={number} onChange={(e) => setNumber(e.target.value)} required placeholder="T7" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Section</label>
+              <select value={section} onChange={(e) => setSection(e.target.value as TableSection)} className={inputClass}>
+                {SECTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>Seating capacity</label>
+              <input type="number" min="1" max="24" value={capacity} onChange={(e) => setCapacity(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Status</label>
+              <select value={status} onChange={(e) => setStatus(e.target.value as TableStatus)} className={inputClass}>
+                <option value="available">Available</option>
+                <option value="seated">Seated</option>
+                <option value="reserved">Reserved</option>
+                <option value="clearing">Clearing</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Notes</label>
+              <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Corner banquette, heater nearby" className={inputClass} />
+            </div>
+          </div>
+          <div className="flex items-center justify-between pt-4 border-t border-[#e8dfd1]">
+            {modal && modal !== 'new' && canEdit ? (
+              <PrimaryButton type="button" variant="danger" onClick={() => deleteTable(modal)}>
+                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                Delete
+              </PrimaryButton>
+            ) : <span />}
+            <div className="flex items-center gap-2">
+              <PrimaryButton type="button" variant="secondary" onClick={() => setModal(null)}>Cancel</PrimaryButton>
+              <PrimaryButton type="submit" variant="primary">Save table</PrimaryButton>
+            </div>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function ReservationsView({
+  data,
