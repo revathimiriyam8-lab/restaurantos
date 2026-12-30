@@ -49,3 +49,54 @@ const NAV_GROUPS: Array<{
       { id: 'menu', label: 'Menu Studio', icon: UtensilsCrossed },
       { id: 'recipes', label: 'Recipe Costing', icon: BookOpen },
       { id: 'inventory', label: 'Ingredients', icon: Package },
+      { id: 'suppliers', label: 'Suppliers', icon: Truck },
+    ],
+  },
+  {
+    title: 'Operations',
+    items: [
+      { id: 'staff', label: 'Staff', icon: Users },
+      { id: 'shifts', label: 'Shift Planner', icon: CalendarClock },
+      { id: 'expenses', label: 'Expenses', icon: DollarSign },
+      { id: 'reports', label: 'Reports', icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'Workspace',
+    items: [
+      { id: 'profile', label: 'Profile', icon: Building2 },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
+];
+
+export function WorkspaceShell({
+  data,
+  onUpdate,
+  onLogout,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  onLogout: () => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const allowedModules = useMemo(() => {
+    const perms = data.settings.permissions?.[data.user.role] ?? ['dashboard', 'profile'];
+    return new Set<ModuleId>(perms as ModuleId[]);
+  }, [data.settings.permissions, data.user.role]);
+
+  const [active, setActive] = useState<ModuleId>(() =>
+    data.user.role === 'kitchen' ? 'kitchen' : 'dashboard'
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingTableForOrder, setPendingTableForOrder] = useState<string | null>(null);
+
+  const canManage = data.user.role === 'owner' || data.user.role === 'manager';
+
+  const openTicketCount = data.kitchenTickets.filter((t) => t.status !== 'completed').length;
+  const lowStockCount = data.ingredients.filter((i) => i.quantity <= i.reorderThreshold).length;
+
+  function navigate(mod: ModuleId) {
+    if (!allowedModules.has(mod)) return;
+    setActive(mod);
