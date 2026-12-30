@@ -71,3 +71,76 @@ export function InventoryView({
         unitCost: Number(unitCost),
         supplierId: supplierId || null,
       };
+      if (modal === 'new') {
+        const created = await apiRequest<Ingredient>('/api/ingredients', { method: 'POST', body: JSON.stringify(payload) });
+        onUpdate({ ingredients: [...data.ingredients, created] });
+        notify('success', `Added ${created.name} to inventory.`);
+      } else if (modal) {
+        const updated = await apiRequest<Ingredient>(`/api/ingredients/${modal.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        onUpdate({ ingredients: data.ingredients.map((x) => (x.id === updated.id ? updated : x)) });
+        notify('success', `Updated ${updated.name}.`);
+      }
+      setModal(null);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to save ingredient.');
+    }
+  }
+
+  async function quickAdjust(item: Ingredient, delta: number) {
+    try {
+      const updated = await apiRequest<Ingredient>(`/api/ingredients/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ adjustDelta: delta }),
+      });
+      onUpdate({ ingredients: data.ingredients.map((x) => (x.id === updated.id ? updated : x)) });
+      notify('success', `${item.name} adjusted to ${updated.quantity} ${updated.unit}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not adjust stock.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="caption-2 text-[#6d5b65]">
+            Stock value {formatCurrency(totalValue, sym)} · {lowCount} item{lowCount === 1 ? '' : 's'} at or below reorder threshold
+          </p>
+          <h1 className="heading-3 text-[#241b20] mt-1">Ingredient inventory</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <PrimaryButton
+            variant="secondary"
+            onClick={() => downloadAuthenticatedFile('/api/export/inventory', 'restaurantos-inventory.csv').catch((e) => notify('error', e.message))}
+          >
+            <Download className="w-4 h-4" strokeWidth={1.75} />
+            Export CSV
+          </PrimaryButton>
+          {canEdit && (
+            <PrimaryButton variant="accent" onClick={() => openEdit('new')}>
+              <Plus className="w-4 h-4" strokeWidth={2} />
+              Add ingredient
+            </PrimaryButton>
+          )}
+        </div>
+      </div>
+
+      {lowCount > 0 && (
+        <div className="rounded-xl border border-[#efd3c5] bg-[#f8ebe4] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="body-4 text-[#8f4323]">{lowCount} low stock alert{lowCount === 1 ? '' : 's'} active</p>
+            <p className="caption-2 text-[#53424c]">Review items below reorder level or create a purchase order under Suppliers.</p>
+          </div>
+          <PrimaryButton variant="secondary" onClick={() => setOnlyLow((v) => !v)}>
+            {onlyLow ? 'Show all ingredients' : 'Filter low stock'}
+          </PrimaryButton>
+        </div>
+      )}
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="w-4 h-4 text-[#6d5b65] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ingredient, SKU, or category..." className={`${inputClass} pl-9`} />
+        </div>
+      </div>
+
