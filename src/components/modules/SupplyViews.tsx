@@ -144,3 +144,76 @@ export function InventoryView({
         </div>
       </div>
 
+      <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#e8dfd1] bg-[#f8f4ee] caption-4 text-[#6d5b65]">
+                <th className="py-3 px-4 font-medium">Ingredient</th>
+                <th className="py-3 px-4 font-medium">Category / Supplier</th>
+                <th className="py-3 px-4 font-medium text-right">On hand</th>
+                <th className="py-3 px-4 font-medium text-right">Threshold</th>
+                <th className="py-3 px-4 font-medium text-right">Unit cost</th>
+                <th className="py-3 px-4 font-medium">Status</th>
+                <th className="py-3 px-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e8dfd1] body-6">
+              {filtered.map((item) => {
+                const isLow = item.quantity <= item.reorderThreshold;
+                return (
+                  <tr key={item.id} className="hover:bg-[#f8f4ee]">
+                    <td className="py-3 px-4">
+                      <p className="body-5 text-[#241b20]">{item.name}</p>
+                      <p className="caption-5 text-[#6d5b65] tabular-nums">{item.sku}</p>
+                    </td>
+                    <td className="py-3 px-4 text-[#53424c]">
+                      {item.category}
+                      <span className="block caption-5 text-[#6d5b65]">
+                        {item.supplierId ? supplierNameMap.get(item.supplierId) ?? 'Unassigned' : 'No supplier'}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums text-[#241b20] font-medium">
+                      {item.quantity} {item.unit}
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums text-[#6d5b65]">
+                      {item.reorderThreshold} {item.unit}
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums text-[#53424c]">
+                      {formatCurrency(item.unitCost, sym)}
+                    </td>
+                    <td className="py-3 px-4">
+                      <StatusLabel tone={isLow ? 'danger' : 'olive'} label={isLow ? 'Low stock' : 'In stock'} />
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="inline-flex items-center gap-3 caption-3">
+                        <button type="button" onClick={() => quickAdjust(item, 5)} className="text-[#4a5038] hover:underline cursor-pointer">+5</button>
+                        <button type="button" onClick={() => openEdit(item)} className="text-[#45343e] hover:underline cursor-pointer">Edit</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal open={modal !== null} title={modal === 'new' ? 'Add ingredient' : 'Edit ingredient'} onClose={() => setModal(null)}>
+        <form onSubmit={save} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Ingredient name</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>SKU</label>
+              <input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="PRD-210" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Category</label>
+              <input value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Current quantity</label>
+              <input type="number" step="0.01" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className={inputClass} />
