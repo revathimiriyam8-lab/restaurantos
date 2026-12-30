@@ -164,3 +164,59 @@ export function seedAllDataIfMissing(): void {
       purchaseOrders: [{
         id: 'po-1002', poNumber: 'PO-2042', orderDate: today, expectedDate: tomorrow, status: 'in_transit',
         items: [
+          { ingredientId: 'ing-figs', ingredientName: 'Mission Figs', quantity: 5, unit: 'kg', unitCost: 14.0 },
+          { ingredientId: 'ing-chanterelles', ingredientName: 'Wild Chanterelles', quantity: 3, unit: 'kg', unitCost: 34.0 },
+        ],
+        totalAmount: 172.0, receivedAt: null,
+      }],
+    },
+    {
+      id: 'sup-3', name: 'Pacific Coast Line Catch', contactName: 'Owen Gallagher', phone: '(503) 555-0289',
+      email: 'dock@pacificline.example', category: 'Meat & Seafood', leadTimeDays: 1, paymentTerms: 'Net 15',
+      address: '45 Harbor Pier, Astoria, OR', notes: 'Call before 14:00 for next morning cut', purchaseOrders: [],
+    },
+    {
+      id: 'sup-4', name: 'Columbia Grain & Pantry', contactName: 'Mei Lin Zhou', phone: '(503) 555-0263',
+      email: 'sales@columbiagrain.example', category: 'Dry Goods & Oils', leadTimeDays: 4, paymentTerms: 'Net 30',
+      address: '305 Mill Ave, Hood River, OR', notes: 'Bulk flour and cold pressed oils', purchaseOrders: [],
+    },
+  ];
+
+  const ingredients: Ingredient[] = [
+    { id: 'ing-burrata', sku: 'DRY-101', name: 'Pugliese Burrata', category: 'Dairy', quantity: 14, unit: 'pcs', reorderThreshold: 12, unitCost: 3.9, supplierId: 'sup-1', lastUpdated: isoMinutesAgo(180) },
+    { id: 'ing-butter', sku: 'DRY-102', name: 'Cultured Unsalted Butter', category: 'Dairy', quantity: 6.4, unit: 'kg', reorderThreshold: 3, unitCost: 11.5, supplierId: 'sup-1', lastUpdated: isoMinutesAgo(240) },
+    { id: 'ing-parm', sku: 'DRY-103', name: 'Aged Parmigiano', category: 'Dairy', quantity: 2.1, unit: 'kg', reorderThreshold: 2.5, unitCost: 26.0, supplierId: 'sup-1', lastUpdated: isoMinutesAgo(300) },
+    { id: 'ing-figs', sku: 'PRD-201', name: 'Mission Figs', category: 'Produce', quantity: 1.8, unit: 'kg', reorderThreshold: 2.5, unitCost: 14.0, supplierId: 'sup-2', lastUpdated: isoMinutesAgo(120) },
+    { id: 'ing-leeks', sku: 'PRD-202', name: 'Organic Leeks', category: 'Produce', quantity: 8.5, unit: 'kg', reorderThreshold: 4, unitCost: 5.2, supplierId: 'sup-2', lastUpdated: isoMinutesAgo(200) },
+    { id: 'ing-chanterelles', sku: 'PRD-203', name: 'Wild Chanterelles', category: 'Produce', quantity: 1.2, unit: 'kg', reorderThreshold: 2.0, unitCost: 34.0, supplierId: 'sup-2', lastUpdated: isoMinutesAgo(90) },
+    { id: 'ing-cauliflower', sku: 'PRD-204', name: 'Cauliflower Heads', category: 'Produce', quantity: 16, unit: 'pcs', reorderThreshold: 8, unitCost: 3.4, supplierId: 'sup-2', lastUpdated: isoMinutesAgo(260) },
+    { id: 'ing-duck', sku: 'PRO-301', name: 'Duck Breast Fillet', category: 'Protein', quantity: 11, unit: 'pcs', reorderThreshold: 10, unitCost: 8.6, supplierId: 'sup-3', lastUpdated: isoMinutesAgo(150) },
+    { id: 'ing-halibut', sku: 'PRO-302', name: 'Pacific Halibut Portion', category: 'Protein', quantity: 6, unit: 'pcs', reorderThreshold: 8, unitCost: 10.9, supplierId: 'sup-3', lastUpdated: isoMinutesAgo(100) },
+    { id: 'ing-lamb', sku: 'PRO-303', name: 'Braised Lamb Shoulder', category: 'Protein', quantity: 5.2, unit: 'kg', reorderThreshold: 3, unitCost: 18.5, supplierId: 'sup-3', lastUpdated: isoMinutesAgo(310) },
+    { id: 'ing-flour', sku: 'PAN-401', name: 'Tipo 00 Pasta Flour', category: 'Pantry', quantity: 18, unit: 'kg', reorderThreshold: 8, unitCost: 3.2, supplierId: 'sup-4', lastUpdated: isoMinutesAgo(500) },
+    { id: 'ing-oil', sku: 'PAN-402', name: 'Cold Pressed Olive Oil', category: 'Pantry', quantity: 9.5, unit: 'L', reorderThreshold: 4, unitCost: 14.5, supplierId: 'sup-4', lastUpdated: isoMinutesAgo(400) },
+    { id: 'ing-honey', sku: 'PAN-403', name: 'Wildflower Honey', category: 'Pantry', quantity: 1.4, unit: 'L', reorderThreshold: 1.5, unitCost: 16.0, supplierId: 'sup-4', lastUpdated: isoMinutesAgo(600) },
+    { id: 'ing-pinot', sku: 'BEV-501', name: 'Willamette Pinot Noir', category: 'Beverage', quantity: 18, unit: 'pcs', reorderThreshold: 12, unitCost: 19.0, supplierId: 'sup-4', lastUpdated: isoMinutesAgo(480) },
+  ];
+
+  const recipes: Recipe[] = [
+    { id: 'rec-burrata', menuItemId: 'item-burrata', yieldServings: 1, notes: 'Plate chilled burrata, torch fig halves briefly before service.', updatedAt: isoMinutesAgo(2000), lines: [{ ingredientId: 'ing-burrata', quantity: 1 }, { ingredientId: 'ing-figs', quantity: 0.12 }, { ingredientId: 'ing-oil', quantity: 0.02 }] },
+    { id: 'rec-leeks', menuItemId: 'item-leeks', yieldServings: 1, notes: 'Char whole stalks directly over coals for 6 minutes.', updatedAt: isoMinutesAgo(1950), lines: [{ ingredientId: 'ing-leeks', quantity: 0.25 }, { ingredientId: 'ing-oil', quantity: 0.03 }, { ingredientId: 'ing-butter', quantity: 0.02 }] },
+    { id: 'rec-duck', menuItemId: 'item-duck', yieldServings: 1, notes: 'Render skin cold start, rest 7 minutes before slicing.', updatedAt: isoMinutesAgo(1900), lines: [{ ingredientId: 'ing-duck', quantity: 1 }, { ingredientId: 'ing-butter', quantity: 0.03 }, { ingredientId: 'ing-honey', quantity: 0.015 }] },
+    { id: 'rec-halibut', menuItemId: 'item-halibut', yieldServings: 1, notes: 'Baste gently with foaming butter and saffron stock.', updatedAt: isoMinutesAgo(1850), lines: [{ ingredientId: 'ing-halibut', quantity: 1 }, { ingredientId: 'ing-butter', quantity: 0.035 }, { ingredientId: 'ing-oil', quantity: 0.02 }] },
+    { id: 'rec-cauliflower', menuItemId: 'item-cauliflower', yieldServings: 1, notes: 'Cut center slab 1.5 inches thick for even sear.', updatedAt: isoMinutesAgo(1800), lines: [{ ingredientId: 'ing-cauliflower', quantity: 0.5 }, { ingredientId: 'ing-oil', quantity: 0.04 }] },
+    { id: 'rec-agnolotti', menuItemId: 'item-agnolotti', yieldServings: 1, notes: 'Finish pasta in pan with emulsion of butter and starchy water.', updatedAt: isoMinutesAgo(1750), lines: [{ ingredientId: 'ing-flour', quantity: 0.14 }, { ingredientId: 'ing-chanterelles', quantity: 0.11 }, { ingredientId: 'ing-butter', quantity: 0.045 }, { ingredientId: 'ing-parm', quantity: 0.03 }] },
+    { id: 'rec-tagliatelle', menuItemId: 'item-tagliatelle', yieldServings: 1, notes: 'Top with lemon zest and chopped parsley gremolata.', updatedAt: isoMinutesAgo(1700), lines: [{ ingredientId: 'ing-flour', quantity: 0.15 }, { ingredientId: 'ing-lamb', quantity: 0.16 }, { ingredientId: 'ing-parm', quantity: 0.025 }] },
+    { id: 'rec-tart', menuItemId: 'item-tart', yieldServings: 1, notes: 'Slice warmed tart and dust lightly with flaky salt.', updatedAt: isoMinutesAgo(1650), lines: [{ ingredientId: 'ing-honey', quantity: 0.04 }, { ingredientId: 'ing-butter', quantity: 0.04 }, { ingredientId: 'ing-flour', quantity: 0.08 }] },
+    { id: 'rec-pinot', menuItemId: 'item-pinot', yieldServings: 1, notes: 'Standard 5 oz cellar pour (five pours per bottle).', updatedAt: isoMinutesAgo(1600), lines: [{ ingredientId: 'ing-pinot', quantity: 0.2 }] },
+  ];
+
+  const calcTotals = (items: Array<{ unitPrice: number; quantity: number }>) => {
+    const subtotal = Number(items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0).toFixed(2));
+    const taxAmount = Number((subtotal * (settings.taxRate / 100)).toFixed(2));
+    const serviceChargeAmount = Number((subtotal * (settings.serviceChargeRate / 100)).toFixed(2));
+    const total = Number((subtotal + taxAmount + serviceChargeAmount).toFixed(2));
+    return { subtotal, taxAmount, serviceChargeAmount, total };
+  };
+
+  const ord101Items = [
