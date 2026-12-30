@@ -145,3 +145,52 @@ export function SkeletonTable({ rows = 5 }: { rows?: number }) {
             <div className="h-3.5 w-24 rounded bg-[#e8dfd1]" />
             <div className="h-3.5 w-44 rounded bg-[#e8dfd1]" />
             <div className="h-3.5 w-20 rounded bg-[#e8dfd1] ml-auto" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StatusLabel({
+  tone,
+  label,
+}: {
+  tone: 'olive' | 'burnt' | 'amber' | 'danger' | 'neutral' | 'aubergine';
+  label: string;
+}) {
+  const colorMap: Record<typeof tone, string> = {
+    olive: 'text-[#4a5038]',
+    burnt: 'text-[#8f4323]',
+    amber: 'text-[#86520e]',
+    danger: 'text-[#8c2d2d]',
+    neutral: 'text-[#53424c]',
+    aubergine: 'text-[#45343e]',
+  };
+  return (
+    <span className={`inline-flex items-center gap-1.5 caption-3 whitespace-nowrap ${colorMap[tone]}`}>
+      {tone === 'amber' && <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />}
+      {tone === 'danger' && <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />}
+      {tone === 'olive' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />}
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function RevealBlock({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
