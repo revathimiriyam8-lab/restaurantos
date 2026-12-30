@@ -317,3 +317,67 @@ export function OrdersView({
           ))}
         </div>
       )}
+
+      {/* Order Builder Modal */}
+      <Modal
+        open={createOpen}
+        title="Create new order"
+        subtitle="Firing sends a live ticket to the kitchen display and deducts stocked recipe ingredients."
+        onClose={() => { setCreateOpen(false); onClearInitialTable(); }}
+        maxWidth="max-w-3xl"
+      >
+        <form onSubmit={submitOrder} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className={labelClass}>Service type</label>
+              <select value={orderType} onChange={(e) => setOrderType(e.target.value as 'dine_in' | 'takeout')} className={inputClass}>
+                <option value="dine_in">Dine in</option>
+                <option value="takeout">Takeout</option>
+              </select>
+            </div>
+            {orderType === 'dine_in' ? (
+              <div>
+                <label className={labelClass}>Table</label>
+                <select value={tableId} onChange={(e) => setTableId(e.target.value)} className={inputClass}>
+                  <option value="">Select table</option>
+                  {data.tables.map((t) => (
+                    <option key={t.id} value={t.id}>{t.number} · {t.section} ({humanizeLabel(t.status)})</option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label className={labelClass}>Priority</label>
+                <select value={priority} onChange={(e) => setPriority(e.target.value as TicketPriority)} className={inputClass}>
+                  <option value="standard">Standard</option>
+                  <option value="rush">Rush</option>
+                  <option value="vip">VIP</option>
+                </select>
+              </div>
+            )}
+            <div>
+              <label className={labelClass}>Guest name</label>
+              <input value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Optional guest label" className={inputClass} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7">
+              <p className={labelClass}>Tap menu items to add</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                {availableMenu.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => addMenuItemToDraft(item.id)}
+                    className="text-left p-3 rounded-lg border border-[#ddd3c3] bg-[#f8f4ee] hover:border-[#a4512d] hover:bg-[#fcfaf7] transition-colors cursor-pointer"
+                  >
+                    <div className="flex justify-between gap-2">
+                      <span className="body-5 text-[#241b20] truncate">{item.name}</span>
+                      <span className="caption-3 text-[#45343e] tabular-nums">{formatCurrency(item.price, sym)}</span>
+                    </div>
+                    <span className="caption-5 text-[#6d5b65]">{item.station}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
