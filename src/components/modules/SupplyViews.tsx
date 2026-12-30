@@ -290,3 +290,77 @@ export function RecipesView({
 
   const menuPrice = currentItem?.price ?? 0;
   const foodCostPct = menuPrice > 0 ? (plateCost / menuPrice) * 100 : 0;
+  const grossMargin = menuPrice - plateCost;
+  const suggestedPrice = targetPct > 0 ? plateCost / (targetPct / 100) : 0;
+
+  async function saveRecipe() {
+    if (!currentItem) return;
+    try {
+      const saved = await apiRequest<Recipe>(`/api/recipes/${currentItem.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ lines: draftLines, yieldServings, notes }),
+      });
+      const exists = data.recipes.some((r) => r.menuItemId === currentItem.id);
+      onUpdate({
+        recipes: exists
+          ? data.recipes.map((r) => (r.menuItemId === currentItem.id ? saved : r))
+          : [...data.recipes, saved],
+      });
+      notify('success', `Saved recipe costing for ${currentItem.name}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to save recipe.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="caption-2 text-[#6d5b65]">Target food cost {targetPct}% · Links directly to live inventory deduction when orders fire</p>
+        <h1 className="heading-3 text-[#241b20] mt-1">Recipe costing</h1>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <aside className="lg:col-span-4 rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#e8dfd1] bg-[#f8f4ee] caption-3 text-[#53424c]">
+            Select menu dish
+          </div>
+          <div className="divide-y divide-[#e8dfd1] max-h-[540px] overflow-y-auto">
+            {data.menuItems.map((m) => {
+              const rec = recipeByItem.get(m.id);
+              const cost = rec
+                ? rec.lines.reduce((s, l) => s + (ingById.get(l.ingredientId)?.unitCost ?? 0) * l.quantity, 0) / Math.max(1, rec.yieldServings)
+                : 0;
+              const pct = m.price > 0 ? (cost / m.price) * 100 : 0;
+              const active = m.id === selectedItemId;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => selectDish(m.id)}
+                  className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${active ? 'bg-[#45343e] text-[#fcfaf7]' : 'hover:bg-[#f8f4ee]'}`}
+                >
+                  <div className="flex justify-between gap-2">
+                    <span className="body-5 truncate">{m.name}</span>
+                    <span className={`caption-4 tabular-nums ${active ? 'text-[#f2a684]' : 'text-[#53424c]'}`}>{formatCurrency(m.price, sym)}</span>
+                  </div>
+                  <p className={`caption-5 tabular-nums mt-0.5 ${active ? 'text-[#dfd6da]' : 'text-[#6d5b65]'}`}>
+                    {rec ? `Plate cost ${formatCurrency(cost, sym)} (${pct.toFixed(1)}%)` : 'No recipe linked yet'}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        <section className="lg:col-span-8 space-y-5">
+          {currentItem ? (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-4">
+                  <p className="caption-5 text-[#6d5b65]">Plate cost</p>
+                  <p className="heading-5 tabular-nums text-[#241b20] mt-1">{formatCurrency(plateCost, sym)}</p>
+                </div>
+                <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-4">
+                  <p className="caption-5 text-[#6d5b65]">Food cost %</p>
+                  <p className={`heading-5 tabular-nums mt-1 ${foodCostPct > targetPct ? 'text-[#8c2d2d]' : 'text-[#4a5038]'}`}>
+                    {foodCostPct.toFixed(1)}%
