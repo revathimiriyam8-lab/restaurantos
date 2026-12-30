@@ -364,3 +364,76 @@ export function RecipesView({
                   <p className="caption-5 text-[#6d5b65]">Food cost %</p>
                   <p className={`heading-5 tabular-nums mt-1 ${foodCostPct > targetPct ? 'text-[#8c2d2d]' : 'text-[#4a5038]'}`}>
                     {foodCostPct.toFixed(1)}%
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-4">
+                  <p className="caption-5 text-[#6d5b65]">Gross profit</p>
+                  <p className="heading-5 tabular-nums text-[#241b20] mt-1">{formatCurrency(grossMargin, sym)}</p>
+                </div>
+                <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-4">
+                  <p className="caption-5 text-[#6d5b65]">Suggested price</p>
+                  <p className="heading-5 tabular-nums text-[#45343e] mt-1">{formatCurrency(suggestedPrice, sym)}</p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="heading-5 text-[#241b20]">{currentItem.name}</h2>
+                    <p className="caption-4 text-[#6d5b65]">Menu price {formatCurrency(currentItem.price, sym)} · {currentItem.station}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="caption-4 text-[#53424c]">Yield servings</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={yieldServings}
+                      onChange={(e) => setYieldServings(Math.max(1, Number(e.target.value)))}
+                      className="w-16 px-2 py-1 rounded border border-[#c8bba6] text-center tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="divide-y divide-[#e8dfd1] border-y border-[#e8dfd1]">
+                  {draftLines.map((line, idx) => {
+                    const ing = ingById.get(line.ingredientId);
+                    if (!ing) return null;
+                    return (
+                      <div key={`${line.ingredientId}-${idx}`} className="py-3 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="body-5 text-[#241b20]">{ing.name}</p>
+                          <p className="caption-5 text-[#6d5b65] tabular-nums">
+                            {formatCurrency(ing.unitCost, sym)} / {ing.unit}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0.005"
+                            value={line.quantity}
+                            onChange={(e) => {
+                              const q = Number(e.target.value);
+                              setDraftLines((prev) => prev.map((p, i) => (i === idx ? { ...p, quantity: q } : p)));
+                            }}
+                            className="w-20 px-2 py-1 rounded border border-[#c8bba6] text-right tabular-nums"
+                          />
+                          <span className="caption-4 text-[#6d5b65] w-10">{ing.unit}</span>
+                          <span className="body-5 tabular-nums w-20 text-right">{formatCurrency(ing.unitCost * line.quantity, sym)}</span>
+                          <button
+                            type="button"
+                            onClick={() => setDraftLines((prev) => prev.filter((_, i) => i !== idx))}
+                            className="p-1.5 text-[#8c2d2d] hover:bg-[#f9e6e6] rounded cursor-pointer"
+                            aria-label="Remove ingredient line"
+                          >
+                            <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {draftLines.length === 0 && (
+                    <p className="py-6 caption-2 text-[#6d5b65]">No ingredients linked to this dish yet.</p>
+                  )}
+                </div>
+
