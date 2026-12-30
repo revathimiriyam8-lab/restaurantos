@@ -446,3 +446,67 @@ export function ReservationsView({
                           )}
                           {res.status === 'confirmed' && (
                             <button type="button" onClick={() => updateReservation(res.id, { status: 'cancelled' })} className="text-[#8c2d2d] hover:underline cursor-pointer">
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <Modal open={modal} title="Record reservation" subtitle="Optionally assign an available table immediately." onClose={() => setModal(false)}>
+        <form onSubmit={createReservation} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Guest name</label>
+              <input value={guestName} onChange={(e) => setGuestName(e.target.value)} required placeholder="Maya Chen" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Phone</label>
+              <input value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} placeholder="(503) 555-0192" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Email</label>
+              <input type="email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} placeholder="guest@example.com" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Date</label>
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Time</label>
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Party size</label>
+              <input type="number" min="1" max="20" value={partySize} onChange={(e) => setPartySize(e.target.value)} required className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Assign available table</label>
+              <select value={tableId} onChange={(e) => setTableId(e.target.value)} className={inputClass}>
+                <option value="">Assign later</option>
+                {availableTables.map((t) => (
+                  <option key={t.id} value={t.id}>{t.number} · {t.section} ({t.capacity} seats)</option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Dietary or seating notes</label>
+              <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-4 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setModal(false)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Save reservation</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
