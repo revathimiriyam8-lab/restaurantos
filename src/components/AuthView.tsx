@@ -214,3 +214,57 @@ export function AuthView({
                       </select>
                     </div>
                     <div>
+                      <label htmlFor="auth-phone" className={labelClass}>Phone (optional)</label>
+                      <input
+                        id="auth-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="(503) 555-0190"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div>
+                <label htmlFor="auth-email" className={labelClass}>Email address</label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@alderandfig.example"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="auth-password" className={labelClass}>Password</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 6 characters"
+                  className={inputClass}
+                />
+              </div>
+
+              <PrimaryButton type="submit" variant="primary" disabled={loading} className="w-full py-2.5 button-md">
+                {loading
+                  ? 'Working...'
+                  : mode === 'register'
+                  ? 'Create account & enter'
+                  : 'Sign in'}
+              </PrimaryButton>
+            </form>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
