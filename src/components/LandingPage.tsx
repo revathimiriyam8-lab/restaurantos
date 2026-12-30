@@ -406,3 +406,71 @@ export function LandingPage({
                     { ticket: 'ROS-1041', table: 'Table T1', priority: 'Preparing', items: '1 Seared Duck Breast, 1 Chanterelle Agnolotti' },
                     { ticket: 'ROS-1043', table: 'Table B1', priority: 'Ready to run', items: '1 Burnt Honey Custard Tart (hold cleared)' },
                   ].map((t) => (
+                    <div key={t.ticket} className="rounded-lg border border-[#4a3a43] bg-[#2f232a] p-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold tabular-nums text-[#fcfaf7]">{t.ticket} · {t.table}</span>
+                        <span className={t.priority === 'Rush' ? 'text-[#f2a684] font-semibold' : t.priority === 'Ready to run' ? 'text-[#b7c296] font-semibold' : 'text-[#c8bcc2]'}>
+                          {t.priority}
+                        </span>
+                      </div>
+                      <p className="caption-4 text-[#d6ccd1] mt-1.5">{t.items}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Benefits (asymmetric layout) */}
+        <section className="py-16 px-6 max-w-6xl mx-auto">
+          <RevealBlock>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <div className="lg:col-span-7 rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] p-8 flex flex-col justify-between">
+                <div>
+                  <h2 className="heading-3 text-[#241b20]">Every order updates the room and pantry together</h2>
+                  <p className="body-3 text-[#53424c] mt-4 max-w-xl">
+                    Instead of disconnected spreadsheets, placing a single order checks real menu prices, calculates tax and service charge, sends a ticket to the kitchen pass, marks the table occupied, and deducts recipe ingredients once.
+                  </p>
+                </div>
+                <div className="mt-8 pt-6 border-t border-[#e8dfd1] grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="heading-5 text-[#45343e] tabular-nums">15</p>
+                    <p className="caption-2 text-[#6d5b65] mt-1">Integrated modules</p>
+                  </div>
+                  <div>
+                    <p className="heading-5 text-[#45343e] tabular-nums">14</p>
+                    <p className="caption-2 text-[#6d5b65] mt-1">Structured JSON stores</p>
+                  </div>
+                  <div>
+                    <p className="heading-5 text-[#45343e] tabular-nums">4</p>
+                    <p className="caption-2 text-[#6d5b65] mt-1">Role focused views</p>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-5 flex flex-col gap-6">
+                <div className="rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] p-6 flex-1">
+                  <h3 className="title-1 text-[#241b20]">Live recipe costing</h3>
+                  <p className="body-6 text-[#53424c] mt-2">
+                    Link every menu dish to stocked ingredients and see plate cost, gross margin, and food cost percentage before printing the evening menu.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#4a3a43] bg-[#45343e] text-[#f8f4ee] p-6 flex-1">
+                  <h3 className="title-1 text-[#fcfaf7]">Role based clarity during rush</h3>
+                  <p className="body-6 text-[#dfd6da] mt-2">
+                    Servers focus on floor turns and orders. Chefs see the high contrast kitchen display and prep inventory. Owners review margins, payroll hours, and expenses.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Mandatory word by word tagline reveal */}
+        <TaglineReveal />
+
+        {/* All 15 modules grouped cleanly */}
+        <section id="modules" className="py-16 px-6 max-w-6xl mx-auto">
+          <RevealBlock>
+            <div className="max-w-xl mb-10">
+              <h2 className="heading-3 text-[#241b20]">Complete operations in three calm chapters</h2>
