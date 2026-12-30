@@ -202,3 +202,55 @@ export function WorkspaceShell({
           <div className="flex-1 bg-[#181216]/60" onClick={() => setSidebarOpen(false)} />
         </div>
       )}
+
+      {/* Main area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-30 h-14 px-4 lg:px-8 border-b border-[#ddd3c3] bg-[#fcfaf7]/92 backdrop-blur-md flex items-center justify-between gap-4 no-print">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation"
+              className="lg:hidden p-2 rounded-lg text-[#45343e] hover:bg-[#ebe3d6]"
+            >
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
+            </button>
+            <p className="body-5 text-[#6d5b65] truncate">
+              {data.settings.name} <span className="mx-1.5 text-[#a5929d]">/</span>
+              <span className="text-[#241b20] font-semibold">{humanizeLabel(active)}</span>
+            </p>
+          </div>
+          <p className="hidden sm:block caption-5 text-[#6d5b65] whitespace-nowrap">
+            Local JSON workspace · Simulated records only
+          </p>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {active === 'dashboard' && <DashboardView data={data} allowedModules={allowedModules} onNavigate={navigate} />}
+          {active === 'menu' && <MenuStudioView data={data} canEdit={canManage} onUpdate={onUpdate} notify={notify} />}
+          {active === 'tables' && <TablesView data={data} canEdit={canManage} onUpdate={onUpdate} onStartOrderForTable={startOrderForTable} notify={notify} />}
+          {active === 'reservations' && <ReservationsView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'orders' && (
+            <OrdersView
+              data={data}
+              initialTableId={pendingTableForOrder}
+              onClearInitialTable={() => setPendingTableForOrder(null)}
+              onUpdate={onUpdate}
+              notify={notify}
+            />
+          )}
+          {active === 'kitchen' && <KitchenView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'inventory' && <InventoryView data={data} canEdit={canManage || data.user.role === 'kitchen'} onUpdate={onUpdate} notify={notify} />}
+          {active === 'recipes' && <RecipesView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'suppliers' && <SuppliersView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'staff' && <StaffView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'shifts' && <ShiftsView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'expenses' && <ExpensesView data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'reports' && <ReportsView data={data} notify={notify} />}
+          {active === 'profile' && <ProfileSettingsView mode="profile" data={data} onUpdate={onUpdate} notify={notify} />}
+          {active === 'settings' && <ProfileSettingsView mode="settings" data={data} onUpdate={onUpdate} notify={notify} />}
+        </main>
+      </div>
+    </div>
+  );
+}
