@@ -277,3 +277,59 @@ export function ShiftsView({
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#e8dfd1] caption-4 text-[#6d5b65]">
+                <th className="py-2.5 px-4 font-medium">Date</th>
+                <th className="py-2.5 px-4 font-medium">Staff member</th>
+                <th className="py-2.5 px-4 font-medium">Station</th>
+                <th className="py-2.5 px-4 font-medium">Time</th>
+                <th className="py-2.5 px-4 font-medium text-right">Hours</th>
+                <th className="py-2.5 px-4 font-medium text-right">Est. cost</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e8dfd1] body-6">
+              {[...data.shifts]
+                .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
+                .map((sh) => {
+                  const m = staffById.get(sh.staffId);
+                  const hrs = calcShiftHours(sh.startTime, sh.endTime);
+                  return (
+                    <tr key={sh.id} className="hover:bg-[#f8f4ee]">
+                      <td className="py-2.5 px-4 tabular-nums text-[#53424c]">{sh.date}</td>
+                      <td className="py-2.5 px-4 text-[#241b20]">{m?.name ?? 'Unknown'}</td>
+                      <td className="py-2.5 px-4 text-[#53424c]">{sh.station}</td>
+                      <td className="py-2.5 px-4 tabular-nums text-[#53424c]">{sh.startTime} – {sh.endTime}</td>
+                      <td className="py-2.5 px-4 text-right tabular-nums text-[#241b20]">{hrs.toFixed(1)}h</td>
+                      <td className="py-2.5 px-4 text-right tabular-nums text-[#241b20]">{formatCurrency(hrs * (m?.hourlyRate ?? 0), sym)}</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal open={modal} title="Assign staff shift" onClose={() => setModal(false)} maxWidth="max-w-md">
+        <form onSubmit={saveShift} className="space-y-4">
+          <div>
+            <label className={labelClass}>Team member</label>
+            <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className={inputClass}>
+              {data.staff.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.jobTitle})</option>)}
+            </select>
+          </div>
+          <div><label className={labelClass}>Date</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className={labelClass}>Start</label><input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required className={inputClass} /></div>
+            <div><label className={labelClass}>End</label><input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required className={inputClass} /></div>
+          </div>
+          <div><label className={labelClass}>Station / Section</label><input value={station} onChange={(e) => setStation(e.target.value)} className={inputClass} /></div>
+          <div><label className={labelClass}>Notes</label><input value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} /></div>
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#e8dfd1]">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setModal(false)}>Cancel</PrimaryButton>
+            <PrimaryButton type="submit" variant="primary">Save shift</PrimaryButton>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
