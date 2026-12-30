@@ -270,3 +270,71 @@ export function LandingPage({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
+                className="heading-4 text-[#241b20] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ transitionDelay: `${Math.min(idx * 60, 240)}ms` }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3">
+            <PrimaryButton onClick={() => { setMenuOpen(false); onEnterAuth('demo'); }} variant="primary" className="w-full py-3">
+              Open workspace
+            </PrimaryButton>
+            <PrimaryButton onClick={() => { setMenuOpen(false); onEnterAuth('login'); }} variant="secondary" className="w-full py-3">
+              Sign in with account
+            </PrimaryButton>
+          </div>
+        </div>
+      )}
+
+      <main id="main-content">
+        {/* Hero */}
+        <section id="top" className="pt-16 pb-16 px-6 max-w-6xl mx-auto">
+          <div className="max-w-[680px]">
+            <h1 className="heading-1 hero-text-gradient">
+              Run service clearly
+              <br />
+              Shape every table
+            </h1>
+            <p className="body-3 text-[#53424c] mt-6 max-w-[600px]">
+              RestaurantOS brings menus, floor tables, reservations, kitchen tickets, recipe costing, stock alerts, shifts, and financial summaries into one calm platform built for hospitality teams.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <PrimaryButton onClick={() => onEnterAuth('demo')} variant="accent" className="px-5 py-3 button-md">
+                Open demo workspace
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              </PrimaryButton>
+              <button
+                type="button"
+                onClick={() => onEnterAuth('register')}
+                className="body-4 text-[#45343e] hover:text-[#a4512d] underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                Create local staff account
+              </button>
+            </div>
+            <p className="caption-2 text-[#6d5b65] mt-5">
+              Preloaded with Alder & Fig Kitchen demonstration records · Local JSON storage · No payment card or API key required
+            </p>
+          </div>
+
+          {/* Product Interface Preview */}
+          <div id="preview" className="mt-12 rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7] overflow-hidden shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-[#e8dfd1] bg-[#f8f4ee]">
+              <div className="flex items-center gap-3 text-sm">
+                <span className="font-semibold text-[#45343e]">
+                  {preview?.restaurantName ?? 'Alder & Fig Kitchen'}
+                </span>
+                <span className="text-[#8a7982]" aria-hidden="true">·</span>
+                <span className="caption-2 text-[#6d5b65]">Evening service snapshot (simulated local data)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onEnterAuth('demo')}
+                className="caption-3 text-[#8f4323] hover:text-[#45343e] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Launch interactive view →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#e8dfd1]">
