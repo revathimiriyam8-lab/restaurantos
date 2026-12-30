@@ -202,3 +202,71 @@ export function LandingPage({
       >
         Skip to content
       </a>
+
+      {/* Floating 3-zone top bar */}
+      <div className="sticky top-0 z-40 pt-4 px-4 flex justify-center pointer-events-none">
+        <header className="pointer-events-auto flex items-center justify-between gap-8 px-5 py-2.5 rounded-2xl border border-[#ddd3c3] bg-[#fcfaf7]/88 backdrop-blur-md shadow-xs max-w-4xl w-full">
+          <a
+            href="#top"
+            className="text-lg font-bold tracking-tight text-[#45343e] whitespace-nowrap shrink-0"
+          >
+            RestaurantOS
+          </a>
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
+            <a href="#preview" className="body-5 text-[#53424c] hover:text-[#241b20] transition-colors whitespace-nowrap shrink-0">
+              Preview
+            </a>
+            <a href="#modules" className="body-5 text-[#53424c] hover:text-[#241b20] transition-colors whitespace-nowrap shrink-0">
+              Modules
+            </a>
+            <a href="#workflow" className="body-5 text-[#53424c] hover:text-[#241b20] transition-colors whitespace-nowrap shrink-0">
+              Workflow
+            </a>
+            <a href="#faq" className="body-5 text-[#53424c] hover:text-[#241b20] transition-colors whitespace-nowrap shrink-0">
+              FAQ
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <PrimaryButton onClick={() => onEnterAuth('demo')} variant="primary" className="hidden sm:inline-flex">
+              Open workspace
+            </PrimaryButton>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="md:hidden p-2 rounded-lg text-[#45343e] hover:bg-[#ebe3d6] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+            >
+              {menuOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
+            </button>
+          </div>
+        </header>
+      </div>
+
+      {/* Full height mobile menu */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden bg-[#f3ede3]/96 backdrop-blur-lg flex flex-col justify-between p-6">
+          <div className="flex items-center justify-between">
+            <span className="text-lg font-bold tracking-tight text-[#45343e]">RestaurantOS</span>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation menu"
+              className="p-2 rounded-lg text-[#45343e] hover:bg-[#ebe3d6] cursor-pointer"
+            >
+              <X className="w-6 h-6" strokeWidth={1.75} />
+            </button>
+          </div>
+          <nav className="flex flex-col gap-5">
+            {[
+              { href: '#preview', label: 'Product preview' },
+              { href: '#modules', label: 'Operations modules' },
+              { href: '#workflow', label: 'How service runs' },
+              { href: '#faq', label: 'Common questions' },
+            ].map((item, idx) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
