@@ -254,3 +254,67 @@ export function TablesView({
 
 export function ReservationsView({
   data,
+  onUpdate,
+  notify,
+}: {
+  data: WorkspaceBootstrap;
+  onUpdate: (patch: Partial<WorkspaceBootstrap>) => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [modal, setModal] = useState(false);
+
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [date, setDate] = useState(getTodayISO());
+  const [time, setTime] = useState('19:30');
+  const [partySize, setPartySize] = useState('4');
+  const [tableId, setTableId] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const availableTables = data.tables.filter((t) => t.status === 'available');
+
+  const filtered = data.reservations.filter((r) => {
+    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return r.guestName.toLowerCase().includes(q) || r.guestPhone.toLowerCase().includes(q) || r.notes.toLowerCase().includes(q);
+  });
+
+  async function createReservation(e: React.FormEvent) {
+    e.preventDefault();
+    if (!guestName.trim()) {
+      notify('error', 'Guest name is required.');
+      return;
+    }
+    try {
+      const res = await apiRequest<{ reservation: Reservation; tables: RestaurantTable[] }>('/api/reservations', {
+        method: 'POST',
+        body: JSON.stringify({
+          guestName: guestName.trim(),
+          guestPhone: guestPhone.trim(),
+          guestEmail: guestEmail.trim(),
+          date,
+          time,
+          partySize: Number(partySize),
+          tableId: tableId || null,
+          status: 'confirmed',
+          notes: notes.trim(),
+        }),
+      });
+      onUpdate({
+        reservations: [res.reservation, ...data.reservations],
+        tables: res.tables,
+      });
+      setModal(false);
+      setGuestName('');
+      setGuestPhone('');
+      setGuestEmail('');
+      setNotes('');
+      setTableId('');
+      notify('success', `Saved reservation for ${res.reservation.guestName}.`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Unable to create reservation.');
+    }
